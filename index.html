@@ -307,7 +307,17 @@
         transition: transform 0.25s ease, box-shadow 0.25s ease;
       }
       .project:hover { transform: translateY(-4px); box-shadow: var(--shadow-hover); }
-      .project + .project { margin-top: 16px; }
+      .project-list { display: flex; gap: 16px; overflow-x: auto; scroll-behavior: smooth; scroll-snap-type: x mandatory; padding-bottom: 8px; }
+      .project-list .project { flex: 0 0 85%; scroll-snap-align: start; }
+      .project-list::-webkit-scrollbar { height: 6px; }
+      .project-list::-webkit-scrollbar-thumb { background: var(--line); border-radius: 999px; }
+      @keyframes geser-masuk { from { opacity: 0; transform: translateX(48px); } to { opacity: 1; transform: translateX(0); } }
+      .reveal.tampil .project-list .project { animation: geser-masuk 0.7s cubic-bezier(0.22, 1, 0.36, 1) backwards; }
+      .reveal.tampil .project-list .project:nth-child(2) { animation-delay: 0.12s; }
+      @media (min-width: 640px) {
+        .project-list { overflow-x: visible; }
+        .project-list .project { flex: 1 1 0; }
+      }
       .project-body { padding: 24px; }
       .project h3 {
         margin: 0 0 8px;
@@ -443,6 +453,7 @@
         * { animation: none !important; }
         .reveal { opacity: 1; transform: none; transition: none; }
         .btn, .project, .kontak-card, .skill-grup li { transition: none; }
+        .project-list { scroll-behavior: auto; }
       }
       /* Revisi menyeluruh v3 */
       ::selection { background: var(--accent); color: #ffffff; }
@@ -530,6 +541,7 @@
       <section id="project" class="reveal">
         <p class="eyebrow">Project Unggulan</p>
         <h2>Project</h2>
+        <div class="project-list">
         <article class="project">
           <div class="project-body">
           <h3>Aplikasi Game Tebak Kata</h3>
@@ -557,6 +569,7 @@
           <p class="teknologi"><span class="tech-chip">HTML</span> <span class="tech-chip">CSS</span> <span class="tech-chip">PHP</span></p>
           </div>
         </article>
+        </div>
       </section>
 
       <!-- Tentang saya -->
