@@ -1,0 +1,2400 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:,">
+<title>LaundryKu — Demo Aplikasi Web Laundry</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#eef7f7; --surface:#ffffff; --surface2:#e3f2f1; --ink:#0b2e35; --muted:#52727a;
+    --teal:#0e7c86; --teal-dark:#0a5c66; --aqua:#2ec4b6; --sun:#ffb703; --sun-ink:#7a5200;
+    --line:#cfe6e4; --ok:#12805c; --shadow:0 18px 45px rgba(10,92,102,.14);
+    --hero-a:#0a5c66; --hero-b:#0e7c86;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#07191d; --surface:#0d262c; --surface2:#12333a; --ink:#e8f6f5; --muted:#9fc0c4;
+      --teal:#2ec4b6; --teal-dark:#25a99b; --line:#1d454d; --ok:#3ddc97;
+      --shadow:0 18px 45px rgba(0,0,0,.45); --hero-a:#08333a; --hero-b:#0a4a54; --sun-ink:#ffd166;
+    }
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0; font-family:"Plus Jakarta Sans",system-ui,sans-serif; background:var(--bg); color:var(--ink);
+    padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
+    -webkit-font-smoothing:antialiased;
+  }
+  button,input,select,textarea{font:inherit;color:inherit}
+  button{cursor:pointer;min-height:44px}
+  .wrap{max-width:1120px;margin:0 auto;padding:0 18px}
+
+  /* ---------- Hero ---------- */
+  .hero{
+    position:relative; overflow:hidden; color:#fff;
+    background:linear-gradient(135deg,var(--hero-a),var(--hero-b) 60%,#11998e);
+    border-radius:0 0 34px 34px;
+  }
+  .bubble{position:absolute;border-radius:50%;border:2px solid rgba(255,255,255,.35);background:rgba(255,255,255,.08);animation:rise linear infinite;pointer-events:none}
+  @keyframes rise{from{transform:translateY(30px)}to{transform:translateY(-46px)}}
+  @media (prefers-reduced-motion:reduce){.bubble,.drum{animation:none!important} html{scroll-behavior:auto}}
+  .hero-inner{position:relative;display:grid;grid-template-columns:1.15fr .85fr;gap:28px;align-items:center;padding:38px 18px 44px}
+  .demo-tag{display:inline-flex;align-items:center;gap:7px;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.35);padding:6px 12px;border-radius:999px;font-size:.78rem;font-weight:700;letter-spacing:.04em}
+  .demo-tag i{width:8px;height:8px;border-radius:50%;background:var(--sun);display:block}
+  h1{font-size:clamp(2rem,5.2vw,3.4rem);line-height:1.08;margin:16px 0 12px;font-weight:800;letter-spacing:-.02em}
+  h1 .hl{color:var(--sun)}
+  .hero p.lead{margin:0 0 22px;font-size:1.05rem;line-height:1.65;color:rgba(255,255,255,.9);max-width:34rem}
+  .hero-cta{display:flex;gap:12px;flex-wrap:wrap}
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:9px;border:none;border-radius:14px;padding:13px 22px;font-weight:800;font-size:.98rem;text-decoration:none;transition:transform .15s,box-shadow .15s}
+  .btn:active{transform:scale(.98)}
+  .btn-sun{background:var(--sun);color:#4a3200;box-shadow:0 10px 24px rgba(255,183,3,.35)}
+  .btn-ghost{background:rgba(255,255,255,.14);color:#fff;border:1.5px solid rgba(255,255,255,.5)}
+  .hero-points{display:flex;gap:18px;flex-wrap:wrap;margin-top:26px;font-size:.88rem;font-weight:600;color:rgba(255,255,255,.92)}
+  .hero-points span{display:inline-flex;align-items:center;gap:7px}
+  .hero-points svg{flex:none}
+
+  .machine-card{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.28);border-radius:24px;padding:22px;backdrop-filter:blur(6px)}
+  .machine-card .mc-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
+  .machine-card .mc-top b{font-size:.95rem}
+  .live{display:inline-flex;align-items:center;gap:6px;font-size:.75rem;font-weight:800;background:rgba(0,0,0,.22);padding:5px 10px;border-radius:999px}
+  .live i{width:8px;height:8px;border-radius:50%;background:#3ddc97;display:block;animation:pulse 1.6s infinite}
+  @keyframes pulse{0%,100%{opacity:1}50%{opacity:.35}}
+  .machine-svg{display:block;margin:4px auto 2px;width:min(230px,70%)}
+  .drum{transform-origin:100px 118px;animation:spin 5s linear infinite}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  .mc-status{text-align:center;font-weight:700;font-size:.95rem;margin-top:8px}
+  .mc-sub{text-align:center;font-size:.84rem;color:rgba(255,255,255,.85);margin-top:3px}
+  .mc-bar{height:9px;border-radius:99px;background:rgba(255,255,255,.25);overflow:hidden;margin-top:14px}
+  .mc-bar i{display:block;height:100%;width:0;background:var(--sun);border-radius:99px;transition:width .8s ease}
+
+  /* ---------- Sections ---------- */
+  section{padding:38px 0 6px}
+  h2{font-size:clamp(1.45rem,3.4vw,2rem);margin:0 0 6px;font-weight:800;letter-spacing:-.01em}
+  .sub{color:var(--muted);margin:0 0 22px;line-height:1.6;max-width:42rem}
+  .card{background:var(--surface);border:1px solid var(--line);border-radius:22px;box-shadow:var(--shadow)}
+
+  .steps{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+  .step{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:18px}
+  .step .ic{width:46px;height:46px;border-radius:14px;background:var(--surface2);display:grid;place-items:center;margin-bottom:12px;color:var(--teal)}
+  .step b{display:block;margin-bottom:5px}
+  .step p{margin:0;color:var(--muted);font-size:.9rem;line-height:1.55}
+  .step .no{float:right;font-weight:800;color:var(--aqua);font-size:1.3rem;line-height:1}
+
+  /* ---------- Order ---------- */
+  .order-grid{display:grid;grid-template-columns:1.25fr .75fr;gap:20px;align-items:start}
+  .form-card{padding:24px}
+  .field{margin-bottom:18px}
+  .field>label,.field>span.lbl{display:block;font-weight:800;font-size:.92rem;margin-bottom:9px}
+  .field .hint{font-weight:500;color:var(--muted);font-size:.82rem}
+  input[type=text],input[type=tel],input[type=password],input[type=number],select,textarea{
+    width:100%;padding:13px 14px;border:1.5px solid var(--line);border-radius:13px;background:var(--bg);min-height:48px;
+  }
+  select:focus{outline:2px solid var(--aqua);outline-offset:1px;border-color:transparent}
+  textarea{resize:vertical;min-height:64px}
+  input:focus,textarea:focus{outline:2px solid var(--aqua);outline-offset:1px;border-color:transparent}
+  .two{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  .opts{display:grid;gap:10px}
+  .opts.c3{grid-template-columns:repeat(3,1fr)}
+  .opt{
+    text-align:left;background:var(--bg);border:2px solid var(--line);border-radius:15px;padding:13px 14px;min-height:64px;
+    transition:border-color .15s,background .15s;
+  }
+  .opt b{display:block;font-size:.95rem}
+  .opt small{color:var(--muted);font-size:.8rem;line-height:1.4;display:block;margin-top:2px}
+  .opt .price{color:var(--teal);font-weight:800;font-size:.88rem;margin-top:5px;display:block}
+  .opt[aria-checked=true]{border-color:var(--teal);background:var(--surface2)}
+  .opt .tag{display:inline-block;background:var(--sun);color:#4a3200;font-size:.68rem;font-weight:800;padding:2px 8px;border-radius:99px;margin-bottom:5px;letter-spacing:.03em}
+  .weight-row{display:flex;align-items:center;gap:16px}
+  .weight-row input[type=range]{flex:1;accent-color:var(--teal);height:36px}
+  .weight-box{display:flex;align-items:center;gap:6px;background:var(--bg);border:1.5px solid var(--line);border-radius:13px;padding:4px 10px}
+  .weight-box input{width:58px;border:none;background:transparent;text-align:right;font-weight:800;font-size:1.15rem;min-height:40px}
+  .weight-box input:focus{outline:none}
+  .weight-box span{color:var(--muted);font-weight:700}
+  .chips{display:flex;gap:9px;flex-wrap:wrap}
+  .chip{border:1.5px solid var(--line);background:var(--bg);border-radius:999px;padding:9px 16px;font-weight:700;font-size:.88rem;min-height:42px}
+  .chip[aria-checked=true]{background:var(--teal);border-color:var(--teal);color:#fff}
+  .err{display:none;color:#c0392b;font-weight:700;font-size:.88rem;margin-top:10px}
+  @media (prefers-color-scheme:dark){.err{color:#ff8a7a}}
+  .err.show{display:block}
+
+  .summary{padding:24px;position:sticky;top:18px}
+  .summary h3{margin:0 0 4px;font-size:1.15rem}
+  .summary .eta{color:var(--muted);font-size:.88rem;margin-bottom:16px;line-height:1.5}
+  .row{display:flex;justify-content:space-between;gap:14px;padding:9px 0;border-bottom:1px dashed var(--line);font-size:.93rem}
+  .row span:first-child{color:var(--muted)}
+  .row b{white-space:nowrap}
+  .row.free b{color:var(--ok)}
+  .total{display:flex;justify-content:space-between;align-items:baseline;padding:15px 0 4px}
+  .total span{font-weight:800}
+  .total b{font-size:1.55rem;color:var(--teal);letter-spacing:-.01em}
+  .btn-order{width:100%;background:var(--teal);color:#fff;margin-top:14px;font-size:1.02rem;padding:15px;box-shadow:0 12px 26px rgba(14,124,134,.3)}
+  .btn-order:hover{background:var(--teal-dark)}
+  .pay-note{text-align:center;color:var(--muted);font-size:.8rem;margin-top:11px;line-height:1.5}
+
+  /* ---------- Tracking ---------- */
+  .track-card{padding:24px}
+  .track-head{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;align-items:flex-start}
+  .order-code{font-size:.82rem;color:var(--muted);font-weight:700;letter-spacing:.05em}
+  .order-code b{display:block;font-size:1.35rem;color:var(--ink);letter-spacing:.02em;margin-top:2px}
+  .status-pill{background:var(--surface2);color:var(--teal);font-weight:800;padding:9px 16px;border-radius:999px;font-size:.9rem}
+  .progress-wrap{margin:20px 0 6px}
+  .progress-meta{display:flex;justify-content:space-between;font-size:.85rem;font-weight:700;color:var(--muted);margin-bottom:8px}
+  .progress-meta b{color:var(--teal);font-size:1rem}
+  .progress{height:13px;background:var(--surface2);border-radius:99px;overflow:hidden}
+  .progress i{display:block;height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,var(--aqua),var(--teal));transition:width .9s ease}
+  .track-grid{display:grid;grid-template-columns:1.2fr .8fr;gap:26px;margin-top:18px}
+  .timeline{list-style:none;margin:0;padding:0;position:relative}
+  .timeline:before{content:"";position:absolute;left:20px;top:14px;bottom:14px;width:3px;border-radius:3px;background:var(--line)}
+  .timeline li{position:relative;display:flex;gap:16px;padding:11px 0;opacity:.45;transition:opacity .4s}
+  .timeline li.done,.timeline li.now{opacity:1}
+  .dot{flex:none;width:43px;height:43px;border-radius:50%;background:var(--surface);border:2.5px solid var(--line);display:grid;place-items:center;color:var(--muted);z-index:1}
+  li.done .dot{background:var(--teal);border-color:var(--teal);color:#fff}
+  li.now .dot{border-color:var(--sun);color:var(--sun-ink);background:var(--surface);box-shadow:0 0 0 6px rgba(255,183,3,.22)}
+  .timeline b{display:block;font-size:.98rem}
+  .timeline p{margin:2px 0 0;color:var(--muted);font-size:.87rem;line-height:1.5}
+  .timeline .time{margin-left:auto;flex:none;color:var(--muted);font-size:.8rem;font-weight:700;padding-top:3px}
+  .side-box{background:var(--bg);border:1px solid var(--line);border-radius:17px;padding:18px;margin-bottom:14px}
+  .side-box h4{margin:0 0 12px;font-size:.95rem}
+  .courier{display:flex;gap:13px;align-items:center}
+  .avatar{width:52px;height:52px;border-radius:50%;background:linear-gradient(135deg,var(--aqua),var(--teal));color:#fff;display:grid;place-items:center;font-weight:800;font-size:1.1rem;flex:none}
+  .courier b{display:block}
+  .courier small{color:var(--muted);line-height:1.45;display:block}
+  .courier .dist{margin-left:auto;text-align:right;flex:none}
+  .courier .dist b{color:var(--teal);font-size:1.1rem}
+  .courier .dist small{font-size:.75rem}
+  .detail-row{display:flex;justify-content:space-between;gap:12px;font-size:.9rem;padding:6px 0}
+  .detail-row span{color:var(--muted)}
+  .track-actions{display:flex;gap:11px;flex-wrap:wrap;margin-top:6px}
+  .btn-soft{background:var(--surface2);color:var(--teal);border:1.5px solid var(--line)}
+  .btn-line{background:transparent;color:var(--teal);border:1.5px solid var(--teal)}
+  .empty-track{text-align:center;padding:26px 16px;color:var(--muted);line-height:1.65}
+  .empty-track b{color:var(--ink);display:block;font-size:1.08rem;margin-bottom:5px}
+
+  /* ---------- Price table ---------- */
+  .prices{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+  .price-card{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:20px}
+  .price-card.pop{border:2px solid var(--teal)}
+  .price-card h3{margin:0 0 4px;font-size:1.05rem}
+  .price-card .big{font-size:1.7rem;font-weight:800;color:var(--teal);margin:8px 0 2px}
+  .price-card .big small{font-size:.85rem;color:var(--muted);font-weight:600}
+  .price-card ul{margin:12px 0 0;padding:0;list-style:none;color:var(--muted);font-size:.9rem;line-height:1.5}
+  .price-card li{padding:5px 0 5px 24px;position:relative}
+  .price-card li:before{content:"✓";position:absolute;left:2px;color:var(--ok);font-weight:800}
+
+  footer{margin-top:46px;padding:26px 0 calc(96px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));color:var(--muted);font-size:.88rem;line-height:1.65;border-top:1px solid var(--line)}
+  footer b{color:var(--ink)}
+
+  /* ---------- Help center ---------- */
+  .help-fab{
+    position:fixed;right:18px;z-index:60;display:flex;align-items:center;gap:10px;
+    bottom:calc(18px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+    background:var(--teal);color:#fff;border:none;border-radius:999px;padding:13px 19px 13px 15px;
+    font-weight:800;box-shadow:0 14px 32px rgba(10,92,102,.4);min-height:54px;
+  }
+  .help-fab .hdot{position:relative;width:11px;height:11px;border-radius:50%;background:#3ddc97;flex:none}
+  .help-fab .hdot:after{content:"";position:absolute;inset:-5px;border-radius:50%;border:2px solid rgba(61,220,151,.55);animation:pulse 1.6s infinite}
+  .help-fab small{display:block;font-weight:600;font-size:.72rem;opacity:.9;text-align:left}
+  .help-panel{
+    position:fixed;right:18px;z-index:61;width:min(380px,calc(100vw - 28px));
+    bottom:calc(86px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+    background:var(--surface);border:1px solid var(--line);border-radius:22px;box-shadow:0 24px 60px rgba(0,0,0,.28);
+    display:none;flex-direction:column;overflow:hidden;max-height:min(560px,72vh);
+  }
+  .help-panel.open{display:flex}
+  .help-head{background:linear-gradient(135deg,var(--hero-a),var(--hero-b));color:#fff;padding:16px 18px;display:flex;gap:12px;align-items:center}
+  .help-head .avatar{width:44px;height:44px;background:rgba(255,255,255,.2)}
+  .help-head b{display:block}
+  .help-head small{opacity:.9}
+  .help-close{margin-left:auto;background:rgba(255,255,255,.16);border:none;color:#fff;width:40px;height:40px;border-radius:12px;font-size:1.15rem;flex:none}
+  .chat{padding:16px;overflow-y:auto;display:flex;flex-direction:column;gap:10px;background:var(--bg)}
+  .msg{max-width:85%;padding:11px 14px;border-radius:16px;font-size:.92rem;line-height:1.55}
+  .msg.bot{background:var(--surface);border:1px solid var(--line);border-bottom-left-radius:5px;align-self:flex-start}
+  .msg.me{background:var(--teal);color:#fff;border-bottom-right-radius:5px;align-self:flex-end}
+  .quick{display:flex;gap:8px;flex-wrap:wrap;padding:0 16px 12px;background:var(--bg)}
+  .quick button{border:1.5px solid var(--teal);color:var(--teal);background:var(--surface);border-radius:999px;padding:8px 13px;font-weight:700;font-size:.83rem;min-height:40px}
+  .chat-form{display:flex;gap:9px;padding:12px;border-top:1px solid var(--line);background:var(--surface)}
+  .chat-form input{flex:1;border:1.5px solid var(--line);border-radius:12px;padding:11px 13px;background:var(--bg);min-height:46px;min-width:0}
+  .chat-form button{background:var(--teal);color:#fff;border:none;border-radius:12px;padding:0 18px;font-weight:800}
+
+  .toast{
+    position:fixed;left:50%;transform:translate(-50%,20px);z-index:70;opacity:0;pointer-events:none;
+    bottom:calc(88px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+    background:var(--ink);color:var(--bg);padding:13px 20px;border-radius:14px;font-weight:700;font-size:.92rem;
+    transition:opacity .3s,transform .3s;max-width:calc(100vw - 36px);text-align:center;box-shadow:0 16px 40px rgba(0,0,0,.3);
+  }
+  .toast.show{opacity:1;transform:translate(-50%,0)}
+
+  [hidden]{display:none!important}
+  .summary{top:152px}
+
+  /* ---------- Login ---------- */
+  .login-view{min-height:100dvh;display:grid;place-items:center;padding:26px 18px calc(26px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+  .login-card{width:100%;max-width:960px;display:grid;grid-template-columns:1fr 1fr;background:var(--surface);border:1px solid var(--line);border-radius:24px;overflow:hidden;box-shadow:var(--shadow)}
+  .login-card.shake{animation:shake .4s ease}
+  @keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-7px)}55%{transform:translateX(6px)}80%{transform:translateX(-3px)}}
+  @media (prefers-reduced-motion:reduce){.login-card.shake{animation:none}}
+  .login-side{position:relative;background:var(--hero-a);color:#fff;padding:38px 36px;display:flex;flex-direction:column;overflow:hidden}
+  .login-side .ring{position:absolute;border:2px solid rgba(255,255,255,.16);border-radius:50%;pointer-events:none}
+  .brand{display:flex;align-items:center;gap:11px;font-weight:800;font-size:1.22rem;letter-spacing:-.01em;position:relative}
+  .brand .mark{width:42px;height:42px;border-radius:12px;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.3);display:grid;place-items:center;flex:none}
+  .brand small{display:block;font-size:.72rem;font-weight:700;letter-spacing:.06em;opacity:.85}
+  .login-side h1{font-size:clamp(1.7rem,3.4vw,2.35rem);margin:34px 0 12px;position:relative}
+  .login-side p{margin:0;color:rgba(255,255,255,.88);line-height:1.65;position:relative}
+  .login-feats{list-style:none;margin:26px 0 0;padding:0;display:grid;gap:13px;position:relative;font-weight:600;font-size:.94rem}
+  .login-feats li{display:flex;gap:10px;align-items:center}
+  .login-feats svg{flex:none}
+  .login-side .foot{margin-top:auto;padding-top:30px;font-size:.82rem;color:rgba(255,255,255,.75);position:relative}
+  .login-form{padding:38px 36px}
+  .login-form h2{font-size:1.55rem;margin-bottom:5px}
+  .login-form .sub{margin-bottom:24px;font-size:.94rem}
+  .login-form .field{margin-bottom:16px}
+  .input-wrap{position:relative}
+  .input-wrap>svg{position:absolute;left:14px;top:50%;transform:translateY(-50%);color:var(--muted);pointer-events:none}
+  .input-wrap input{padding-left:43px}
+  .input-wrap input[type=password],.input-wrap input[type=text].has-eye{padding-right:52px}
+  .eye-btn{position:absolute;right:6px;top:50%;transform:translateY(-50%);width:42px;height:42px;min-height:42px;border:none;background:transparent;border-radius:10px;color:var(--muted);display:grid;place-items:center}
+  .eye-btn:hover{color:var(--teal);background:var(--surface2)}
+  .login-row{display:flex;justify-content:flex-end;margin:-4px 0 18px}
+  .link-btn{border:none;background:none;color:var(--teal);font-weight:700;font-size:.88rem;padding:6px 2px;min-height:36px}
+  .link-btn:hover{text-decoration:underline}
+  .btn-login{width:100%;background:var(--teal);color:#fff;font-size:1.02rem;padding:15px;box-shadow:0 12px 26px rgba(14,124,134,.28)}
+  .btn-login:hover:not(:disabled){background:var(--teal-dark)}
+  .btn-login:disabled{opacity:.65;cursor:wait}
+  .login-msg{display:none;border-radius:12px;padding:11px 14px;font-size:.89rem;font-weight:600;line-height:1.5;margin:0 0 16px}
+  .login-msg.show{display:block}
+  .login-msg.err{background:rgba(192,57,43,.1);color:#b03a2e}
+  @media (prefers-color-scheme:dark){.login-msg.err{color:#ff9d8f}}
+  .login-msg.info{background:var(--surface2);color:var(--teal)}
+  .demo-box{margin-top:22px;border:1.5px dashed #d9a400;background:#fff8e1;border-radius:16px;padding:16px 18px}
+  @media (prefers-color-scheme:dark){.demo-box{background:rgba(255,183,3,.1);border-color:rgba(255,183,3,.55)}}
+  .demo-box .db-head{display:flex;align-items:center;gap:8px;font-weight:800;font-size:.92rem;margin-bottom:10px}
+  .demo-box .db-head .db-tag{background:var(--sun);color:#4a3200;font-size:.66rem;font-weight:800;letter-spacing:.05em;padding:3px 8px;border-radius:99px}
+  .cred{display:flex;justify-content:space-between;gap:14px;padding:5px 0;font-size:.93rem}
+  .cred span{color:var(--muted)}
+  .cred code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-weight:700;font-size:.95rem}
+  .demo-box p{margin:10px 0 0;color:var(--muted);font-size:.84rem;line-height:1.55}
+  .btn-fill{width:100%;margin-top:13px;background:var(--surface);border:1.5px solid #d9a400;color:var(--sun-ink);padding:11px;font-size:.93rem}
+  .btn-fill:hover{background:var(--sun);color:#4a3200}
+  .login-alt{text-align:center;color:var(--muted);font-size:.9rem;margin:20px 0 0}
+
+  /* ---------- Topbar (setelah login) ---------- */
+  .topbar{position:sticky;top:0;z-index:55;background:var(--surface);border-bottom:1px solid var(--line)}
+  .topbar-in{display:flex;align-items:center;gap:14px;padding-top:10px;padding-bottom:10px}
+  .topbar .brand{font-size:1.08rem;color:var(--ink)}
+  .topbar .brand .mark{width:38px;height:38px;background:var(--teal);border:none;color:#fff}
+  .topbar .brand small{color:var(--muted);opacity:1}
+  .user-chip{margin-left:auto;display:flex;align-items:center;gap:11px;min-width:0}
+  .user-chip .avatar{width:40px;height:40px;font-size:.95rem}
+  .user-chip .u-meta{line-height:1.25;min-width:0}
+  .user-chip .u-meta b{display:block;font-size:.92rem;white-space:nowrap}
+  .user-chip .u-meta small{color:var(--muted);font-size:.8rem}
+  .btn-logout{background:transparent;border:1.5px solid var(--line);color:var(--ink);border-radius:12px;padding:9px 16px;font-weight:800;font-size:.9rem;display:inline-flex;align-items:center;gap:8px}
+  .btn-logout:hover{border-color:#c0392b;color:#c0392b}
+  .btn-top{background:transparent;border:1.5px solid var(--line);color:var(--ink);border-radius:12px;padding:9px 16px;font-weight:800;font-size:.9rem;display:inline-flex;align-items:center;gap:8px}
+  .btn-top:hover{border-color:var(--teal);color:var(--teal)}
+
+  /* ---------- Menu navigasi (pelanggan & admin) ---------- */
+  .app-menu{position:sticky;top:65px;z-index:54;background:var(--surface);border-bottom:1px solid var(--line);box-shadow:0 8px 22px rgba(10,92,102,.08)}
+  .app-menu-in{display:flex;gap:8px;padding-top:10px;padding-bottom:10px}
+  .menu-btn{position:relative;flex:1;display:flex;align-items:center;justify-content:center;gap:9px;border:1.5px solid transparent;background:transparent;color:var(--muted);border-radius:14px;padding:10px 14px;font-weight:800;font-size:.94rem;min-height:48px;white-space:nowrap;transition:background .15s,color .15s}
+  .menu-btn svg{flex:none}
+  .menu-btn:hover{color:var(--teal);background:var(--surface2)}
+  .menu-btn.active{background:var(--teal);color:#fff;box-shadow:0 10px 22px rgba(14,124,134,.28)}
+  .menu-badge{background:var(--sun);color:#4a3200;min-width:23px;height:23px;border-radius:99px;display:inline-grid;place-items:center;font-size:.75rem;font-weight:800;padding:0 7px}
+  .menu-btn.active .menu-badge{background:#fff;color:var(--teal-dark)}
+  .c-page,.a-page{animation:pageIn .28s ease}
+  @keyframes pageIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+  @media (prefers-reduced-motion:reduce){.c-page,.a-page{animation:none}}
+  .quick-menu{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:4px}
+  .quick-tile{display:flex;align-items:center;gap:15px;text-align:left;background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:20px;box-shadow:var(--shadow);min-height:84px}
+  .quick-tile:hover{border-color:var(--teal)}
+  .quick-tile .ic{width:50px;height:50px;border-radius:15px;background:var(--surface2);display:grid;place-items:center;color:var(--teal);flex:none}
+  .quick-tile b{display:block;font-size:1.02rem;margin-bottom:3px}
+  .quick-tile small{color:var(--muted);line-height:1.5;display:block;font-size:.88rem}
+  .quick-tile .arr{margin-left:auto;color:var(--teal);font-weight:800;font-size:1.25rem;flex:none}
+  .admin-page-head{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;flex-wrap:wrap;margin-bottom:16px}
+  .admin-page-head .sub{margin-bottom:0}
+  .filter-row{display:flex;gap:9px;flex-wrap:wrap;margin-bottom:18px}
+  @media (max-width:620px){
+    .app-menu-in{gap:6px;padding-top:8px;padding-bottom:8px}
+    .menu-btn{flex-direction:column;gap:3px;font-size:.78rem;padding:8px 4px;min-height:56px;border-radius:12px}
+    .menu-badge{position:absolute;top:4px;right:6px;min-width:20px;height:20px;font-size:.7rem}
+    .quick-menu{grid-template-columns:1fr}
+    .quick-tile{padding:17px}
+  }
+  @media (max-width:520px){#adminView .app-menu{top:79px}}
+
+  /* ---------- Keuangan admin ---------- */
+  .stat small{display:block;color:var(--muted);font-size:.78rem;font-weight:600;margin-top:3px;line-height:1.4}
+  .finance-card{padding:22px;margin-bottom:18px}
+  .finance-head{display:flex;justify-content:space-between;align-items:flex-start;gap:14px;flex-wrap:wrap;margin-bottom:6px}
+  .finance-head h3{margin:0;font-size:1.12rem}
+  .finance-head p{margin:4px 0 0;color:var(--muted);font-size:.89rem;line-height:1.55;max-width:36rem}
+  .fin-rows{margin-top:10px}
+  .fin-row{display:flex;justify-content:space-between;align-items:baseline;gap:16px;padding:11px 0;border-bottom:1px dashed var(--line);font-size:.95rem}
+  .fin-row span{color:var(--muted)}
+  .fin-row span b{color:var(--ink);display:block;font-size:.98rem}
+  .fin-row>strong{white-space:nowrap;font-size:1.05rem}
+  .fin-row.minus>strong{color:#c0392b}
+  @media (prefers-color-scheme:dark){.fin-row.minus>strong{color:#ff9d8f}}
+  .fin-untung{display:flex;justify-content:space-between;align-items:center;gap:16px;background:var(--surface2);border:1.5px solid var(--teal);border-radius:16px;padding:16px 18px;margin-top:16px;flex-wrap:wrap}
+  .fin-untung span{font-weight:800}
+  .fin-untung small{display:block;color:var(--muted);font-weight:600;font-size:.82rem;margin-top:2px}
+  .fin-untung strong{font-size:1.7rem;color:var(--teal);letter-spacing:-.01em;white-space:nowrap}
+  .fin-bar{display:flex;height:16px;border-radius:99px;overflow:hidden;background:var(--surface2);margin-top:18px}
+  .fin-bar i{display:block;height:100%;transition:width .6s ease}
+  .fin-bar .b-petugas{background:var(--aqua)}
+  .fin-bar .b-ops{background:var(--sun)}
+  .fin-bar .b-untung{background:var(--teal)}
+  .fin-legend{display:flex;gap:16px;flex-wrap:wrap;margin-top:10px;font-size:.82rem;font-weight:700;color:var(--muted)}
+  .fin-legend span{display:inline-flex;align-items:center;gap:7px}
+  .fin-legend i{width:11px;height:11px;border-radius:4px;display:block}
+  .fin-meta{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:18px}
+  .fin-meta div{background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:13px 15px}
+  .fin-meta span{display:block;color:var(--muted);font-size:.79rem;font-weight:700;margin-bottom:4px;line-height:1.4}
+  .fin-meta b{font-size:1.02rem}
+  @media (max-width:860px){.fin-meta{grid-template-columns:1fr 1fr}}
+  @media (max-width:520px){.finance-card{padding:18px}.fin-untung strong{font-size:1.4rem}}
+
+  /* ---------- Akun terdaftar & reset password ---------- */
+  .subtab-row{display:flex;gap:9px;flex-wrap:wrap;margin-bottom:18px}
+  .subtab-row .chip{display:inline-flex;align-items:center;gap:8px}
+  .req-card{background:var(--surface);border:1.5px solid var(--sun);border-radius:18px;box-shadow:var(--shadow);padding:18px 20px;margin-bottom:14px}
+  .req-card.done{border-color:var(--line);opacity:.75}
+  .req-head{display:flex;align-items:flex-start;gap:12px;flex-wrap:wrap}
+  .req-head b{font-size:1rem}
+  .req-head small{display:block;color:var(--muted);margin-top:2px;line-height:1.5}
+  .req-msg{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:11px 14px;margin-top:13px;font-size:.92rem;line-height:1.55}
+  .req-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+  .status-pill.pending{background:rgba(255,183,3,.22);color:var(--sun-ink)}
+  .status-pill.done-pill{background:rgba(18,128,92,.14);color:var(--ok)}
+  .account-list{display:grid;gap:14px}
+  .account-card{background:var(--surface);border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow);padding:18px 20px}
+  .account-card.inactive{opacity:.65}
+  .acc-head{display:flex;align-items:center;gap:13px;flex-wrap:wrap}
+  .acc-head .avatar{width:48px;height:48px;font-size:1rem}
+  .acc-head b{display:block;font-size:1rem}
+  .acc-head small{color:var(--muted);line-height:1.5;display:block}
+  .acc-head .status-pill{margin-left:auto;padding:7px 13px;font-size:.82rem}
+  .acc-meta{display:flex;gap:10px 26px;flex-wrap:wrap;margin-top:14px;padding-top:13px;border-top:1px dashed var(--line);font-size:.89rem}
+  .acc-meta span{color:var(--muted)}
+  .acc-meta b{color:var(--ink)}
+  .pw-row{display:flex;gap:10px;flex-wrap:wrap;margin-top:15px}
+  .pw-row input{flex:1;min-width:200px;padding:11px 13px}
+  .pw-row .btn{padding:11px 18px;font-size:.92rem}
+  .acc-search{margin-bottom:16px}
+  @media (max-width:520px){
+    .acc-head .status-pill{margin-left:0}
+    .pw-row .btn{flex:1}
+    .req-card,.account-card{padding:16px}
+  }
+
+  /* ---------- Chat admin (lupa password, sebelum login) ---------- */
+  .modal-backdrop{position:fixed;inset:0;background:rgba(4,32,38,.55);z-index:80;display:none}
+  .modal-backdrop.open{display:block}
+  .admin-chat{
+    position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:81;
+    width:min(430px,calc(100vw - 26px));max-height:min(640px,92dvh);
+    background:var(--surface);border:1px solid var(--line);border-radius:22px;
+    box-shadow:0 28px 70px rgba(0,0,0,.35);display:none;flex-direction:column;overflow:hidden;
+  }
+  .admin-chat.open{display:flex}
+  .reset-form{padding:14px 16px;border-top:1px solid var(--line);background:var(--surface);display:grid;gap:10px}
+  .reset-form b{font-size:.93rem}
+  .reset-form .two{gap:10px}
+  .reset-form input{padding:11px 13px;min-height:46px}
+  .reset-form .btn{width:100%;padding:12px}
+  @media (max-width:520px){.reset-form .two{grid-template-columns:1fr}}
+
+  /* ---------- Metode pembayaran ---------- */
+  .pay-opts{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .pay-opt{display:flex;align-items:center;gap:12px;text-align:left;background:var(--bg);border:2px solid var(--line);border-radius:15px;padding:12px 14px;min-height:64px;transition:border-color .15s,background .15s}
+  .pay-opt[aria-checked=true]{border-color:var(--teal);background:var(--surface2)}
+  .pay-logo{flex:none;min-width:60px;height:37px;padding:0 8px;border-radius:9px;display:grid;place-items:center;color:#fff;font-weight:800;font-size:.78rem;letter-spacing:.02em}
+  .pay-logo.qris{background:linear-gradient(120deg,#d81e26 58%,#1b2a6b 58%)}
+  .pay-logo.dana{background:#0d7fd6}
+  .pay-logo.ovo{background:#4c3494}
+  .pay-logo.gopay{background:#008fb0}
+  .pay-logo.shopeepay{background:#d63c1e;font-size:.68rem}
+  .pay-logo.transfer{background:var(--teal-dark)}
+  .pay-logo.tunai{background:#12805c}
+  .pay-opt .p-meta{min-width:0}
+  .pay-opt .p-meta b{display:block;font-size:.95rem}
+  .pay-opt .p-meta small{color:var(--muted);font-size:.79rem;line-height:1.4;display:block;margin-top:1px}
+  .pay-opt .p-tag{display:inline-block;background:var(--sun);color:#4a3200;font-size:.64rem;font-weight:800;padding:2px 7px;border-radius:99px;margin-left:6px;letter-spacing:.03em;vertical-align:2px}
+  .pay-opt .p-dot{margin-left:auto;flex:none;width:21px;height:21px;border-radius:50%;border:2.5px solid var(--line);position:relative;background:var(--surface)}
+  .pay-opt[aria-checked=true] .p-dot{border-color:var(--teal)}
+  .pay-opt[aria-checked=true] .p-dot:after{content:"";position:absolute;inset:3px;border-radius:50%;background:var(--teal)}
+  .pay-detail{margin-top:11px;background:var(--surface2);border:1px solid var(--line);border-radius:13px;padding:12px 14px;font-size:.88rem;line-height:1.55;color:var(--muted)}
+  .pay-detail b{color:var(--ink)}
+  .pay-info{padding:22px;margin-top:16px}
+  .pay-info h3{margin:0 0 5px;font-size:1.12rem}
+  .pay-info p{margin:0;color:var(--muted);font-size:.92rem;line-height:1.6}
+  .pay-badges{display:flex;gap:9px;flex-wrap:wrap;margin-top:15px}
+  .pay-pill{display:inline-flex;align-items:center;gap:6px;font-weight:800;padding:7px 13px;border-radius:999px;font-size:.82rem;background:var(--surface2);color:var(--teal)}
+  .pay-pill.lunas{background:rgba(18,128,92,.14);color:var(--ok)}
+  .pay-pill.belum{background:rgba(255,183,3,.22);color:var(--sun-ink)}
+  .pay-box{border-radius:17px;padding:17px 18px;margin-bottom:14px;border:1.5px solid var(--line);background:var(--bg)}
+  .pay-box.belum{border-color:var(--sun);background:rgba(255,183,3,.1)}
+  .pay-box.lunas{border-color:var(--ok);background:rgba(18,128,92,.08)}
+  .pay-box h4{margin:0 0 5px;font-size:.98rem}
+  .pay-box p{margin:0;color:var(--muted);font-size:.9rem;line-height:1.55}
+  .pay-box .pay-amount{font-size:1.45rem;font-weight:800;color:var(--teal);margin:8px 0 2px}
+  .pay-box .btn{width:100%;margin-top:12px}
+  .pay-panel{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:82;width:min(440px,calc(100vw - 26px));max-height:min(680px,94dvh);background:var(--surface);border:1px solid var(--line);border-radius:22px;box-shadow:0 28px 70px rgba(0,0,0,.35);display:none;flex-direction:column;overflow:hidden}
+  .pay-panel.open{display:flex}
+  .pay-body{padding:20px;overflow-y:auto}
+  .pay-total{text-align:center;margin-bottom:4px}
+  .pay-total span{display:block;color:var(--muted);font-size:.85rem;font-weight:700}
+  .pay-total b{font-size:1.95rem;color:var(--teal);letter-spacing:-.01em}
+  .pay-method-line{display:flex;align-items:center;justify-content:center;gap:10px;margin-top:6px;font-weight:700;font-size:.92rem}
+  .qr-box{width:min(216px,72vw);margin:16px auto 6px;background:#fff;padding:14px;border-radius:16px;border:1px solid var(--line)}
+  .qr-box svg{display:block;width:100%;height:auto}
+  .pay-timer{text-align:center;color:var(--muted);font-size:.88rem;font-weight:700;margin:8px 0 0}
+  .pay-timer b{color:#c0392b}
+  @media (prefers-color-scheme:dark){.pay-timer b{color:#ff9d8f}}
+  .va-box{display:flex;align-items:center;gap:12px;background:var(--bg);border:1.5px dashed var(--teal);border-radius:14px;padding:14px 16px;margin:14px 0 6px}
+  .va-box code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:1.12rem;font-weight:800;letter-spacing:.06em;word-break:break-all}
+  .va-box button{margin-left:auto;flex:none;background:var(--surface2);color:var(--teal);border:1.5px solid var(--line);border-radius:11px;padding:9px 15px;font-weight:800;font-size:.88rem}
+  .pay-note-demo{text-align:center;color:var(--muted);font-size:.79rem;line-height:1.5;margin:14px 0 0}
+  .pay-actions{display:grid;gap:10px;margin-top:16px}
+  .pay-actions .btn{width:100%;padding:14px}
+  .spinner{width:18px;height:18px;border:3px solid rgba(255,255,255,.4);border-top-color:#fff;border-radius:50%;animation:spin .7s linear infinite;display:inline-block;flex:none}
+  @media (prefers-reduced-motion:reduce){.spinner{animation:none}}
+  .pay-success{text-align:center;padding:8px 0 2px}
+  .pay-success .check{width:76px;height:76px;border-radius:50%;background:rgba(18,128,92,.14);color:var(--ok);display:grid;place-items:center;margin:0 auto 14px}
+  .pay-success h3{margin:0 0 6px;font-size:1.3rem}
+  .pay-success p{margin:0;color:var(--muted);line-height:1.6;font-size:.93rem}
+  @media (max-width:560px){.pay-opts{grid-template-columns:1fr}.pay-info{padding:18px}}
+
+  /* ---------- Admin ---------- */
+  .admin-return{background:var(--sun);color:#4a3200}
+  .admin-return-in{display:flex;align-items:center;gap:12px;padding-top:9px;padding-bottom:9px;font-weight:700;font-size:.9rem;flex-wrap:wrap}
+  .admin-return button{margin-left:auto;background:#4a3200;color:#fff;border:none;border-radius:10px;padding:8px 14px;font-weight:800;font-size:.87rem;min-height:40px}
+  .admin-main{padding-bottom:40px}
+  .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:18px}
+  .stat{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:18px;box-shadow:var(--shadow)}
+  .stat span{display:block;color:var(--muted);font-size:.84rem;font-weight:700;margin-bottom:5px}
+  .stat b{font-size:1.5rem;letter-spacing:-.01em;color:var(--teal)}
+  .admin-toolbar{display:flex;gap:11px;flex-wrap:wrap;align-items:center;margin-bottom:18px}
+  .admin-toolbar .note{color:var(--muted);font-size:.88rem;line-height:1.5;flex:1;min-width:220px}
+  .toggle-btn{display:inline-flex;align-items:center;gap:10px;background:var(--surface);border:1.5px solid var(--line);border-radius:999px;padding:9px 16px 9px 10px;font-weight:800;font-size:.9rem}
+  .toggle-btn .track{width:44px;height:25px;border-radius:99px;background:var(--line);position:relative;flex:none;transition:background .2s}
+  .toggle-btn .track:after{content:"";position:absolute;top:3px;left:3px;width:19px;height:19px;border-radius:50%;background:#fff;box-shadow:0 2px 6px rgba(0,0,0,.25);transition:left .2s}
+  .toggle-btn[aria-pressed=true]{border-color:var(--teal);color:var(--teal)}
+  .toggle-btn[aria-pressed=true] .track{background:var(--teal)}
+  .toggle-btn[aria-pressed=true] .track:after{left:22px}
+  .admin-card{padding:22px;margin-bottom:18px}
+  .admin-card h3{margin:0 0 5px;font-size:1.12rem}
+  .admin-card .hint-txt{color:var(--muted);font-size:.89rem;line-height:1.55;margin:0 0 18px}
+  .settings-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+  .settings-grid .field{margin-bottom:0}
+  .settings-grid label{font-size:.86rem}
+  .admin-orders{display:grid;gap:16px}
+  .a-order{background:var(--surface);border:1px solid var(--line);border-radius:20px;box-shadow:var(--shadow);padding:20px}
+  .a-order.is-cancelled{opacity:.62}
+  .a-head{display:flex;align-items:flex-start;gap:14px;flex-wrap:wrap;margin-bottom:16px}
+  .a-head .order-code b{font-size:1.18rem}
+  .a-head .a-total{margin-left:auto;text-align:right}
+  .a-head .a-total span{display:block;color:var(--muted);font-size:.8rem;font-weight:700}
+  .a-head .a-total b{font-size:1.3rem;color:var(--teal)}
+  .a-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:13px}
+  .a-grid .field{margin-bottom:0}
+  .a-grid label{font-size:.85rem}
+  .a-grid input,.a-grid select{padding:11px 12px;min-height:46px}
+  .a-wide{grid-column:span 2}
+  .a-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:17px;padding-top:16px;border-top:1px dashed var(--line)}
+  .btn-save{background:var(--teal);color:#fff;padding:11px 20px;font-size:.93rem}
+  .btn-save:hover{background:var(--teal-dark)}
+  .btn-danger{background:transparent;border:1.5px solid var(--line);color:#c0392b;padding:11px 18px;font-size:.93rem;margin-left:auto}
+  .btn-danger:hover{border-color:#c0392b}
+  @media (prefers-color-scheme:dark){.btn-danger{color:#ff8a7a}.btn-danger:hover{border-color:#ff8a7a}}
+  .status-pill.cancelled{background:rgba(192,57,43,.12);color:#c0392b}
+  @media (prefers-color-scheme:dark){.status-pill.cancelled{color:#ff9d8f}}
+  @media (max-width:860px){
+    .stats{grid-template-columns:1fr 1fr}
+    .settings-grid{grid-template-columns:1fr 1fr}
+    .a-grid{grid-template-columns:1fr 1fr}
+    .a-wide{grid-column:span 2}
+  }
+  @media (max-width:520px){
+    .settings-grid,.a-grid{grid-template-columns:1fr}
+    .a-wide{grid-column:span 1}
+    .a-head .a-total{margin-left:0;text-align:left}
+    .btn-danger{margin-left:0}
+    .admin-card,.a-order{padding:18px}
+    #adminView .user-chip .avatar{display:none}
+    #adminView .btn-top{padding:9px 12px;font-size:.85rem}
+    #adminView .btn-logout{padding:9px 12px}
+    #adminView .topbar-in{gap:9px}
+  }
+
+  @media (max-width:860px){
+    .login-card{grid-template-columns:1fr;max-width:520px}
+    .login-side{padding:26px 26px 22px}
+    .login-side h1{margin:20px 0 8px;font-size:1.55rem}
+    .login-feats{display:none}
+    .login-side .foot{display:none}
+    .login-form{padding:28px 26px 30px}
+  }
+  @media (max-width:520px){
+    .user-chip .u-meta{display:none}
+    .login-view{padding:16px 12px calc(16px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+    .login-form{padding:24px 20px 26px}
+    .login-side{padding:22px 20px 18px}
+  }
+
+  @media (max-width:860px){
+    .hero-inner{grid-template-columns:1fr;padding:30px 18px 36px}
+    .machine-card{max-width:420px}
+    .steps{grid-template-columns:1fr 1fr}
+    .order-grid,.track-grid{grid-template-columns:1fr}
+    .summary{position:static}
+    .prices{grid-template-columns:1fr}
+    .opts.c3{grid-template-columns:1fr}
+    .opt{min-height:56px}
+  }
+  @media (max-width:520px){
+    .steps{grid-template-columns:1fr}
+    .two{grid-template-columns:1fr}
+    .form-card,.summary,.track-card{padding:19px}
+    .help-fab span.txt{display:none}
+    .help-fab{padding:14px 16px}
+  }
+</style>
+</head>
+<body>
+
+<!-- ============ LOGIN ============ -->
+<div class="login-view" id="loginView">
+  <div class="login-card" id="loginCard">
+    <div class="login-side">
+      <span class="ring" style="width:190px;height:190px;right:-70px;top:-70px"></span>
+      <span class="ring" style="width:110px;height:110px;right:36px;bottom:-46px"></span>
+      <span class="ring" style="width:54px;height:54px;left:-18px;bottom:90px"></span>
+      <div class="brand">
+        <span class="mark"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"><rect x="5" y="3" width="14" height="18" rx="2"/><circle cx="12" cy="13" r="4.5"/><path d="M8 6.5h.01M16 6.5h.01"/></svg></span>
+        <span>LaundryKu<small>APLIKASI WEB LAUNDRY</small></span>
+      </div>
+      <h1>Laundry beres tanpa keluar rumah.</h1>
+      <p>Pesan lewat web, baju dijemput kurir, dicuci, lalu diantar pulang. Semua tahapnya bisa kamu pantau sendiri.</p>
+      <ul class="login-feats">
+        <li><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#ffb703" stroke-width="2.6" stroke-linecap="round"><path d="M20 6L9 17l-5-5"/></svg> Antar–jemput gratis untuk 5 kg ke atas</li>
+        <li><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#ffb703" stroke-width="2.6" stroke-linecap="round"><path d="M20 6L9 17l-5-5"/></svg> Harga otomatis dari berat baju</li>
+        <li><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#ffb703" stroke-width="2.6" stroke-linecap="round"><path d="M20 6L9 17l-5-5"/></svg> Layanan kilat selesai ±6 jam</li>
+        <li><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#ffb703" stroke-width="2.6" stroke-linecap="round"><path d="M20 6L9 17l-5-5"/></svg> Bayar QRIS, e-wallet, transfer, atau tunai</li>
+        <li><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#ffb703" stroke-width="2.6" stroke-linecap="round"><path d="M20 6L9 17l-5-5"/></svg> Pusat bantuan online 24 jam</li>
+      </ul>
+      <p class="foot">Versi demo — pesanan di halaman ini hanya simulasi, tidak diteruskan ke laundry sungguhan.</p>
+    </div>
+
+    <div class="login-form">
+      <h2 id="loginTitle">Selamat datang</h2>
+      <p class="sub" id="loginSub">Masuk dulu pakai username dan password untuk mulai pesan laundry.</p>
+
+      <p class="login-msg" id="loginMsg" role="alert" aria-live="polite"></p>
+
+      <form id="loginForm" novalidate>
+        <div class="field">
+          <label for="loginUser">Username</label>
+          <div class="input-wrap">
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6.5 8-6.5s8 2.5 8 6.5"/></svg>
+            <input type="text" id="loginUser" placeholder="Masukkan username" autocomplete="username" autocapitalize="none" spellcheck="false">
+          </div>
+        </div>
+        <div class="field">
+          <label for="loginPass">Password</label>
+          <div class="input-wrap">
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 018 0v3"/></svg>
+            <input type="password" id="loginPass" placeholder="Masukkan password" autocomplete="current-password">
+            <button type="button" class="eye-btn" id="togglePass" aria-label="Lihat password" aria-pressed="false"></button>
+          </div>
+        </div>
+        <div class="login-row">
+          <button type="button" class="link-btn" id="forgotBtn">Lupa password?</button>
+        </div>
+        <button type="submit" class="btn btn-login" id="loginBtn">Masuk</button>
+      </form>
+
+      <div class="demo-box" id="demoBox">
+        <div class="db-head">Akun contoh <span class="db-tag">DEMO</span></div>
+        <div class="cred"><span>Username</span><code>demo</code></div>
+        <div class="cred"><span>Password</span><code id="demoPassText">laundry123</code></div>
+        <p>Ini masih versi demo, jadi semua pengunjung memakai satu akun contoh yang sama. Pakai akun di atas untuk masuk dan mencoba menu pesannya.</p>
+        <button type="button" class="btn btn-fill" id="fillDemoBtn">Isi Otomatis Akun Contoh</button>
+      </div>
+
+      <p class="login-alt" id="loginAlt">Belum punya akun? <button type="button" class="link-btn" id="registerBtn" style="padding:2px">Daftar di sini</button></p>
+
+      <form id="registerForm" hidden novalidate>
+        <div class="field">
+          <label for="regName">Nama lengkap</label>
+          <input type="text" id="regName" placeholder="cth. Rina Amelia" autocomplete="name">
+        </div>
+        <div class="field">
+          <label for="regUser">Username</label>
+          <input type="text" id="regUser" placeholder="cth. rina" autocomplete="username" autocapitalize="none" spellcheck="false">
+        </div>
+        <div class="field">
+          <label for="regPhone">No. WhatsApp</label>
+          <input type="tel" id="regPhone" placeholder="08xxxxxxxxxx" autocomplete="tel">
+        </div>
+        <div class="field">
+          <label for="regPass">Buat password <span class="hint">— minimal 6 karakter</span></label>
+          <input type="password" id="regPass" placeholder="Buat password" autocomplete="new-password">
+        </div>
+        <button type="submit" class="btn btn-login">Daftar &amp; Buat Akun</button>
+        <p class="login-alt">Sudah punya akun? <button type="button" class="link-btn" id="backLoginBtn" style="padding:2px">Masuk di sini</button></p>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- ============ CHAT ADMIN (lupa password) ============ -->
+<div class="modal-backdrop" id="adminChatBackdrop"></div>
+<div class="admin-chat" id="adminChatPanel" role="dialog" aria-modal="true" aria-label="Chat admin untuk lupa password">
+  <div class="help-head">
+    <div class="avatar">A</div>
+    <div><b>Admin LaundryKu</b><small>● Online — bantu ubah password akunmu</small></div>
+    <button class="help-close" id="adminChatClose" aria-label="Tutup chat admin">✕</button>
+  </div>
+  <div class="chat" id="adminChatBox"></div>
+  <form class="reset-form" id="resetRequestForm">
+    <b>Minta admin ubahkan password</b>
+    <div class="two">
+      <input type="text" id="resetUser" placeholder="Username akunmu" aria-label="Username akunmu" autocapitalize="none" spellcheck="false">
+      <input type="tel" id="resetPhone" placeholder="No. WhatsApp aktif" aria-label="No. WhatsApp aktif">
+    </div>
+    <input type="text" id="resetNote" placeholder="Pesan untuk admin (cth. saya lupa password)" aria-label="Pesan untuk admin">
+    <button type="submit" class="btn btn-login" style="padding:12px">Kirim ke Admin</button>
+  </form>
+  <form class="chat-form" id="adminChatForm">
+    <input type="text" id="adminChatInput" placeholder="Tulis pesan ke admin…" autocomplete="off" aria-label="Tulis pesan ke admin">
+    <button type="submit">Kirim</button>
+  </form>
+</div>
+
+<!-- ============ APLIKASI (setelah login) ============ -->
+<div id="appView" hidden>
+<div class="topbar">
+  <div class="wrap topbar-in">
+    <div class="brand">
+      <span class="mark"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"><rect x="5" y="3" width="14" height="18" rx="2"/><circle cx="12" cy="13" r="4.5"/><path d="M8 6.5h.01M16 6.5h.01"/></svg></span>
+      <span>LaundryKu<small>VERSI DEMO</small></span>
+    </div>
+    <div class="user-chip">
+      <div class="avatar" id="userAvatar" aria-hidden="true">D</div>
+      <div class="u-meta"><b id="userName">Pengguna Demo</b><small id="userMeta">@demo · akun contoh</small></div>
+      <button type="button" class="btn-logout" id="logoutBtn">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H6a2 2 0 01-2-2V5a2 2 0 012-2h3"/><path d="M16 17l5-5-5-5M21 12H9"/></svg>
+        Keluar
+      </button>
+    </div>
+  </div>
+</div>
+
+<div class="admin-return" id="adminReturnBar" hidden>
+  <div class="wrap admin-return-in">
+    <span>Mode pratinjau — ini tampilan yang dilihat pelanggan.</span>
+    <button type="button" id="adminReturnBtn">Kembali ke Panel Admin</button>
+  </div>
+</div>
+
+<nav class="app-menu" aria-label="Menu pelanggan">
+  <div class="wrap app-menu-in" role="tablist" aria-label="Menu pelanggan">
+    <button type="button" class="menu-btn active" data-cpage="beranda" role="tab" aria-selected="true">
+      <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/></svg>
+      Beranda
+    </button>
+    <button type="button" class="menu-btn" data-cpage="pesan" role="tab" aria-selected="false">
+      <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M12 8v6M9 11h6"/></svg>
+      Pesan
+    </button>
+    <button type="button" class="menu-btn" data-cpage="lacak" role="tab" aria-selected="false">
+      <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-5.6-7-11a7 7 0 0114 0c0 5.4-7 11-7 11z"/><circle cx="12" cy="10" r="2.8"/></svg>
+      Lacak
+    </button>
+    <button type="button" class="menu-btn" data-cpage="harga" role="tab" aria-selected="false">
+      <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12V4a1 1 0 011-1h8l9 9-9 9-9-9z"/><circle cx="8" cy="8" r="1.6"/></svg>
+      Harga
+    </button>
+  </div>
+</nav>
+
+<div class="c-page" data-cpage-panel="beranda">
+<header class="hero">
+  <div class="wrap hero-inner">
+    <div>
+      <span class="demo-tag"><i></i> DEMO APLIKASI WEB LAUNDRY</span>
+      <h1>Pesan laundry dari HP, <span class="hl">baju dijemput</span> sampai diantar lagi.</h1>
+      <p class="lead">Pelanggan pesan lewat web, memantau penjemputan, melihat progres pencucian sampai selesai, lalu melacak pengantarannya. Harga langsung terhitung dari berat baju — tanpa tanya-tanya dulu.</p>
+      <div class="hero-cta">
+        <a class="btn btn-sun" href="#pesan" data-nav="pesan">Pesan Sekarang</a>
+        <a class="btn btn-ghost" href="#lacak" id="heroTrackBtn" data-nav="lacak">Lacak Pesanan</a>
+      </div>
+      <div class="hero-points">
+        <span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#ffb703" stroke-width="2.4" stroke-linecap="round"><path d="M20 6L9 17l-5-5"/></svg> Antar–jemput gratis ≥ 5 kg</span>
+        <span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#ffb703" stroke-width="2.4" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg> Kilat selesai 6 jam</span>
+        <span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#ffb703" stroke-width="2.4" stroke-linecap="round"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18"/></svg> QRIS · e-wallet · tunai</span>
+        <span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#ffb703" stroke-width="2.4" stroke-linecap="round"><path d="M4 13a8 8 0 0116 0"/><rect x="2" y="13" width="5" height="7" rx="2"/><rect x="17" y="13" width="5" height="7" rx="2"/></svg> Bantuan online 24 jam</span>
+      </div>
+    </div>
+
+    <div class="machine-card" aria-hidden="true">
+      <div class="mc-top"><b>Mesin Cuci 03</b><span class="live"><i></i> <span id="liveLabel">SIAP</span></span></div>
+      <svg class="machine-svg" viewBox="0 0 200 210" fill="none">
+        <rect x="28" y="10" width="144" height="190" rx="18" fill="rgba(255,255,255,.92)"/>
+        <rect x="42" y="24" width="52" height="16" rx="5" fill="#0e7c86"/>
+        <circle cx="138" cy="32" r="10" fill="none" stroke="#0e7c86" stroke-width="4"/>
+        <circle cx="160" cy="32" r="4" fill="#ffb703"/>
+        <circle cx="100" cy="118" r="56" fill="#dff3f2" stroke="#0e7c86" stroke-width="7"/>
+        <g class="drum">
+          <path d="M62 140 Q82 108 100 132 Q118 156 138 128 L138 152 Q100 172 62 152 Z" fill="#2ec4b6" opacity=".85"/>
+          <path d="M66 104 Q88 84 106 102 Q124 118 136 100 L136 122 Q100 140 66 122 Z" fill="#ffb703" opacity=".9"/>
+          <circle cx="82" cy="92" r="7" fill="#fff" opacity=".9"/>
+          <circle cx="118" cy="84" r="5" fill="#fff" opacity=".8"/>
+          <circle cx="102" cy="98" r="4" fill="#fff" opacity=".9"/>
+        </g>
+        <circle cx="100" cy="118" r="56" fill="none" stroke="rgba(255,255,255,.55)" stroke-width="2"/>
+      </svg>
+      <div class="mc-status" id="mcStatus">Menunggu pesanan masuk…</div>
+      <div class="mc-sub" id="mcSub">Buat pesanan lewat menu Pesan, statusnya tampil di sini</div>
+      <div class="mc-bar"><i id="mcBar"></i></div>
+    </div>
+  </div>
+</header>
+<div class="wrap">
+  <section aria-label="Cara kerja">
+    <h2>Cara kerjanya</h2>
+    <p class="sub">Empat langkah, semuanya bisa dipantau lewat menu di atas.</p>
+    <div class="steps">
+      <div class="step"><span class="no">1</span>
+        <div class="ic"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h4"/></svg></div>
+        <b>Pesan lewat web</b><p>Isi nama, alamat, dan perkiraan berat. Harga langsung muncul otomatis.</p>
+      </div>
+      <div class="step"><span class="no">2</span>
+        <div class="ic"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="6" cy="18" r="3"/><circle cx="18" cy="18" r="3"/><path d="M6 18h6l3-8h3M12 10l-2-4H7"/></svg></div>
+        <b>Kurir menjemput</b><p>Pantau posisi kurir menuju rumahmu, lalu baju ditimbang di tempat.</p>
+      </div>
+      <div class="step"><span class="no">3</span>
+        <div class="ic"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="5" y="3" width="14" height="18" rx="2"/><circle cx="12" cy="13" r="4.5"/><path d="M8 6.5h.01M16 6.5h.01"/></svg></div>
+        <b>Dicuci &amp; disetrika</b><p>Lihat progresnya: sedang dicuci, disetrika, dilipat, sampai siap antar.</p>
+      </div>
+      <div class="step"><span class="no">4</span>
+        <div class="ic"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/></svg></div>
+        <b>Diantar ke rumah</b><p>Lacak pengantaran sampai baju bersih diterima kembali di tanganmu.</p>
+      </div>
+    </div>
+  </section>
+</div>
+</div><!-- /beranda -->
+
+<main class="wrap">
+<div class="c-page" data-cpage-panel="pesan" hidden>
+  <section id="pesan" aria-label="Buat pesanan">
+    <h2>Buat pesanan</h2>
+    <p class="sub">Geser berat bajunya, pilih kecepatan — total harga berubah otomatis. Layanan cepat ada biaya tambahan per kilogram.</p>
+
+    <div class="order-grid">
+      <form class="card form-card" id="orderForm" novalidate>
+        <div class="two">
+          <div class="field">
+            <label for="fName">Nama pelanggan</label>
+            <input type="text" id="fName" placeholder="cth. Regy" autocomplete="name">
+          </div>
+          <div class="field">
+            <label for="fPhone">No. WhatsApp</label>
+            <input type="tel" id="fPhone" placeholder="08xxxxxxxxxx" autocomplete="tel">
+          </div>
+        </div>
+        <div class="field">
+          <label for="fAddr">Alamat penjemputan</label>
+          <textarea id="fAddr" placeholder="cth. Jl. Titi Kuning No. 12, Medan — pagar hijau"></textarea>
+        </div>
+
+        <div class="field">
+          <span class="lbl">Jenis layanan</span>
+          <div class="opts c3" id="serviceOpts" role="radiogroup" aria-label="Jenis layanan"></div>
+        </div>
+
+        <div class="field">
+          <span class="lbl">Berat baju <span class="hint">— perkiraan saja, ditimbang ulang saat dijemput</span></span>
+          <div class="weight-row">
+            <input type="range" id="fWeightRange" min="1" max="20" step="0.5" value="3" aria-label="Berat baju dalam kilogram">
+            <div class="weight-box">
+              <input type="number" id="fWeight" min="1" max="20" step="0.5" value="3" aria-label="Berat baju (kg)">
+              <span>kg</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="field">
+          <span class="lbl">Kecepatan selesai</span>
+          <div class="opts c3" id="speedOpts" role="radiogroup" aria-label="Kecepatan selesai"></div>
+        </div>
+
+        <div class="field">
+          <span class="lbl">Pilihan parfum <span class="hint">— gratis</span></span>
+          <div class="chips" id="parfumChips" role="radiogroup" aria-label="Pilihan parfum"></div>
+        </div>
+
+        <div class="field" style="margin-bottom:4px">
+          <span class="lbl">Metode pembayaran <span class="hint">— semua tanpa biaya admin</span></span>
+          <div class="pay-opts" id="payOpts" role="radiogroup" aria-label="Metode pembayaran"></div>
+          <div class="pay-detail" id="payDetail" aria-live="polite"></div>
+        </div>
+
+        <p class="err" id="formErr" role="alert"></p>
+      </form>
+
+      <aside class="card summary" aria-label="Ringkasan harga">
+        <h3>Ringkasan harga</h3>
+        <p class="eta" id="etaText"></p>
+        <div id="breakdown"></div>
+        <div class="total"><span>Total bayar</span><b id="totalPrice">Rp0</b></div>
+        <button class="btn btn-order" id="submitBtn" type="submit" form="orderForm">Pesan &amp; Jemput Baju Saya</button>
+        <p class="pay-note" id="payNote"></p>
+      </aside>
+    </div>
+  </section>
+</div>
+
+<div class="c-page" data-cpage-panel="lacak" hidden>
+  <section id="lacak" aria-label="Lacak pesanan">
+    <h2>Lacak pesanan</h2>
+    <p class="sub">Dari kurir berangkat menjemput, baju dicuci, sampai kurir mengantar pulang — semua tahapnya kelihatan di sini.</p>
+    <div class="card track-card" id="trackCard"></div>
+  </section>
+</div>
+
+<div class="c-page" data-cpage-panel="harga" hidden>
+  <section aria-label="Daftar harga">
+    <h2>Daftar harga</h2>
+    <p class="sub">Harga per kilogram, sudah termasuk antar–jemput untuk pesanan 5 kg ke atas.</p>
+    <div class="prices" id="priceCards"></div>
+    <div class="card pay-info">
+      <h3>Metode pembayaran</h3>
+      <p>Pilih cara bayar yang paling gampang saat membuat pesanan — semuanya <b>tanpa biaya admin</b>. QRIS, e-wallet, dan transfer dibayar setelah pesanan dibuat; tunai dibayar ke kurir saat baju bersih diantar pulang.</p>
+      <div class="pay-badges" id="payBadges"></div>
+    </div>
+  </section>
+</div>
+
+  <footer>
+    <b>LaundryKu (versi demo)</b> — halaman contoh untuk menunjukkan fitur aplikasi web laundry: pemesanan online, pantau penjemputan, progres pencucian, pelacakan pengantaran, harga otomatis dari berat, biaya tambahan layanan cepat, metode pembayaran (QRIS, e-wallet, transfer bank, tunai), dan pusat bantuan 24 jam. Pesanan di halaman ini hanya simulasi dan tidak diteruskan ke laundry sungguhan.
+  </footer>
+</main>
+
+<button class="help-fab" id="helpFab" aria-haspopup="dialog" aria-expanded="false">
+  <span class="hdot"></span>
+  <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.1" stroke-linecap="round"><path d="M4 13a8 8 0 0116 0"/><rect x="2" y="13" width="5" height="7" rx="2"/><rect x="17" y="13" width="5" height="7" rx="2"/><path d="M20 20a3 3 0 01-3 2h-3"/></svg>
+  <span class="txt">Pusat Bantuan<small>Online 24 jam — ketuk untuk chat</small></span>
+</button>
+
+<div class="help-panel" id="helpPanel" role="dialog" aria-label="Pusat bantuan 24 jam">
+  <div class="help-head">
+    <div class="avatar">CS</div>
+    <div><b>Pusat Bantuan</b><small>● Online — siap membantu 24 jam</small></div>
+    <button class="help-close" id="helpClose" aria-label="Tutup bantuan">✕</button>
+  </div>
+  <div class="chat" id="chatBox"></div>
+  <div class="quick" id="quickChips"></div>
+  <form class="chat-form" id="chatForm">
+    <input type="text" id="chatInput" placeholder="Tulis pertanyaanmu…" autocomplete="off" aria-label="Tulis pertanyaan">
+    <button type="submit">Kirim</button>
+  </form>
+</div>
+
+</div><!-- /#appView -->
+
+<!-- ============ ADMIN ============ -->
+<div id="adminView" hidden>
+<div class="topbar">
+  <div class="wrap topbar-in">
+    <div class="brand">
+      <span class="mark"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"><rect x="5" y="3" width="14" height="18" rx="2"/><circle cx="12" cy="13" r="4.5"/><path d="M8 6.5h.01M16 6.5h.01"/></svg></span>
+      <span>LaundryKu<small>PANEL ADMIN</small></span>
+    </div>
+    <div class="user-chip">
+      <button type="button" class="btn-top" id="adminPreviewBtn">Tampilan Pelanggan</button>
+      <div class="avatar" aria-hidden="true">A</div>
+      <div class="u-meta"><b>Admin</b><small>Pengelola laundry</small></div>
+      <button type="button" class="btn-logout" id="adminLogoutBtn">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H6a2 2 0 01-2-2V5a2 2 0 012-2h3"/><path d="M16 17l5-5-5-5M21 12H9"/></svg>
+        Keluar
+      </button>
+    </div>
+  </div>
+</div>
+
+<nav class="app-menu" aria-label="Menu admin">
+  <div class="wrap app-menu-in" role="tablist" aria-label="Menu admin">
+    <button type="button" class="menu-btn active" data-apage="ringkasan" role="tab" aria-selected="true">
+      <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="8" height="8" rx="2"/><rect x="13" y="3" width="8" height="8" rx="2"/><rect x="3" y="13" width="8" height="8" rx="2"/><rect x="13" y="13" width="8" height="8" rx="2"/></svg>
+      Ringkasan
+    </button>
+    <button type="button" class="menu-btn" data-apage="pesanan" role="tab" aria-selected="false">
+      <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h4"/></svg>
+      Pesanan <span class="menu-badge" id="adminOrderBadge">0</span>
+    </button>
+    <button type="button" class="menu-btn" data-apage="pengaturan" role="tab" aria-selected="false">
+      <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12V4a1 1 0 011-1h8l9 9-9 9-9-9z"/><circle cx="8" cy="8" r="1.6"/></svg>
+      Pengaturan <span class="menu-badge" id="adminAccountBadge" style="display:none">0</span>
+    </button>
+  </div>
+</nav>
+
+<main class="wrap admin-main">
+  <div class="a-page" data-apage-panel="ringkasan">
+  <section aria-label="Ringkasan admin">
+    <h2>Panel Admin</h2>
+    <p class="sub">Pilih menu di atas untuk mengelola pesanan atau mengatur harga. Perubahan langsung terlihat di tampilan pelanggan.</p>
+
+    <div class="stats">
+      <div class="stat"><span>Total pesanan</span><b id="statTotal">0</b><small>Semua pesanan yang masuk</small></div>
+      <div class="stat"><span>Sedang berjalan</span><b id="statRunning">0</b><small>Belum selesai dicuci / diantar</small></div>
+      <div class="stat"><span>Selesai</span><b id="statDone">0</b><small>Sudah diterima pelanggan</small></div>
+      <div class="stat"><span>Total omset</span><b id="statOmset">Rp0</b><small>Semua pesanan, kecuali yang dibatalkan</small></div>
+    </div>
+
+    <div class="card finance-card" aria-label="Keuangan laundry">
+      <div class="finance-head">
+        <div>
+          <h3>Keuangan laundry</h3>
+          <p>Omset dibagi untuk petugas cuci dan biaya operasional — sisanya untung bersih. Persentasenya bisa diubah di menu Pengaturan.</p>
+        </div>
+      </div>
+      <div class="fin-rows">
+        <div class="fin-row"><span><b>Total omset</b>Dari semua pesanan yang tidak dibatalkan</span><strong id="finOmset">Rp0</strong></div>
+        <div class="fin-row minus"><span><b>Bagian petugas cuci</b><span id="finPetugasPct">30% dari omset — yang nyuci dapat segini</span></span><strong id="finPetugas">−Rp0</strong></div>
+        <div class="fin-row minus"><span><b>Biaya operasional</b><span id="finOpsPct">20% dari omset — listrik, air, deterjen, parfum, antar–jemput</span></span><strong id="finOps">−Rp0</strong></div>
+      </div>
+      <div class="fin-untung">
+        <span>Untung bersih<small id="finUntungPct">50% dari total omset</small></span>
+        <strong id="finUntung">Rp0</strong>
+      </div>
+      <div class="fin-bar" aria-hidden="true">
+        <i class="b-petugas" id="barPetugas" style="width:30%"></i>
+        <i class="b-ops" id="barOps" style="width:20%"></i>
+        <i class="b-untung" id="barUntung" style="width:50%"></i>
+      </div>
+      <div class="fin-legend">
+        <span><i style="background:var(--aqua)"></i> Petugas cuci</span>
+        <span><i style="background:var(--sun)"></i> Operasional</span>
+        <span><i style="background:var(--teal)"></i> Untung bersih</span>
+      </div>
+      <div class="fin-meta">
+        <div><span>Omset pesanan selesai</span><b id="finOmsetDone">Rp0</b></div>
+        <div><span>Omset masih berjalan</span><b id="finOmsetRunning">Rp0</b></div>
+        <div><span>Total cucian</span><b id="finKg">0 kg</b></div>
+        <div><span>Rata-rata per pesanan</span><b id="finAvg">Rp0</b></div>
+        <div><span>Sudah lunas dibayar</span><b id="finPaid">Rp0</b></div>
+        <div><span>Belum dibayar</span><b id="finUnpaid">Rp0</b></div>
+      </div>
+    </div>
+
+    <div class="admin-toolbar">
+      <button type="button" class="toggle-btn" id="autoToggle" aria-pressed="true">
+        <span class="track" aria-hidden="true"></span><span id="autoToggleLabel">Mode otomatis aktif</span>
+      </button>
+      <p class="note">Mode otomatis menjalankan status pesanan sendiri seperti demo biasanya. Matikan kalau mau mengatur status pesanan manual sepenuhnya.</p>
+    </div>
+
+    <div class="quick-menu">
+      <button type="button" class="quick-tile" data-apage-go="pesanan">
+        <span class="ic"><svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h4"/></svg></span>
+        <span><b>Kelola Pesanan</b><small>Ubah status, berat, layanan, sampai membatalkan pesanan pelanggan</small></span>
+        <span class="arr" aria-hidden="true">→</span>
+      </button>
+      <button type="button" class="quick-tile" data-apage-go="pengaturan" data-settings-tab="harga">
+        <span class="ic"><svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12V4a1 1 0 011-1h8l9 9-9 9-9-9z"/><circle cx="8" cy="8" r="1.6"/></svg></span>
+        <span><b>Atur Harga &amp; Bagi Hasil</b><small>Harga layanan, antar–jemput, bagian petugas cuci, dan biaya operasional</small></span>
+        <span class="arr" aria-hidden="true">→</span>
+      </button>
+      <button type="button" class="quick-tile" data-apage-go="pengaturan" data-settings-tab="akun">
+        <span class="ic"><svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.5 2.9-5.5 6.5-5.5s6.5 2 6.5 5.5"/><path d="M16 8.5a3.5 3.5 0 010 7M18.5 14.7c1.8.7 3 2.3 3 5.3"/></svg></span>
+        <span><b>Akun Terdaftar</b><small>Lihat akun pelanggan dan bantu ubah password yang lupa</small></span>
+        <span class="arr" aria-hidden="true">→</span>
+      </button>
+    </div>
+  </section>
+  </div><!-- /ringkasan -->
+
+  <div class="a-page" data-apage-panel="pengaturan" hidden>
+  <section aria-label="Pengaturan">
+    <h2>Pengaturan</h2>
+    <p class="sub">Atur harga dan bagi hasil, atau kelola akun pelanggan yang terdaftar.</p>
+
+    <div class="subtab-row" role="radiogroup" aria-label="Bagian pengaturan">
+      <button type="button" class="chip subtab-btn" data-settings-tab-btn="harga" role="radio" aria-checked="true">Harga &amp; Bagi Hasil</button>
+      <button type="button" class="chip subtab-btn" data-settings-tab-btn="akun" role="radio" aria-checked="false">Akun Terdaftar <span class="menu-badge" id="resetReqBadge" style="display:none">0</span></button>
+    </div>
+
+    <div data-settings-panel="harga">
+    <div class="card admin-card">
+      <h3>Harga layanan &amp; antar–jemput</h3>
+      <p class="hint-txt">Harga ini dipakai untuk menghitung pesanan pelanggan. Setelah disimpan, daftar harga dan ringkasan di tampilan pelanggan ikut berubah.</p>
+      <div class="settings-grid">
+        <div class="field"><label for="setPrice0">Cuci + Setrika (Rp/kg)</label><input type="number" aria-label="Harga Cuci + Setrika per kg" id="setPrice0" min="0" step="500"></div>
+        <div class="field"><label for="setPrice1">Cuci Kering (Rp/kg)</label><input type="number" aria-label="Harga Cuci Kering per kg" id="setPrice1" min="0" step="500"></div>
+        <div class="field"><label for="setPrice2">Setrika Saja (Rp/kg)</label><input type="number" aria-label="Harga Setrika Saja per kg" id="setPrice2" min="0" step="500"></div>
+        <div class="field"><label for="setExtraExpress">Tambahan Express (Rp/kg)</label><input type="number" aria-label="Tambahan Express per kg" id="setExtraExpress" min="0" step="500"></div>
+        <div class="field"><label for="setExtraKilat">Tambahan Kilat (Rp/kg)</label><input type="number" aria-label="Tambahan Kilat per kg" id="setExtraKilat" min="0" step="500"></div>
+        <div class="field"><label for="setOngkir">Antar–jemput &lt; 5 kg (Rp)</label><input type="number" aria-label="Biaya antar jemput di bawah 5 kg" id="setOngkir" min="0" step="500"></div>
+        <div class="field"><label for="setPetugasPct">Bagian petugas cuci (% omset)</label><input type="number" aria-label="Persentase bagian petugas cuci dari omset" id="setPetugasPct" min="0" max="90" step="5"></div>
+        <div class="field"><label for="setOpsPct">Biaya operasional (% omset)</label><input type="number" aria-label="Persentase biaya operasional dari omset" id="setOpsPct" min="0" max="90" step="5"></div>
+      </div>
+      <p class="hint-txt" style="margin:16px 0 0">Untung bersih = total omset dikurangi bagian petugas cuci dan biaya operasional. Contoh: omset Rp100.000, petugas cuci 30% dapat Rp30.000, operasional 20% Rp20.000, untung bersihnya Rp50.000.</p>
+      <div class="a-actions">
+        <button type="button" class="btn btn-save" id="saveSettingsBtn">Simpan Harga</button>
+      </div>
+    </div>
+    </div><!-- /tab harga -->
+
+    <div data-settings-panel="akun" hidden>
+      <div id="resetRequests"></div>
+      <div class="card admin-card">
+        <h3>Akun pelanggan terdaftar</h3>
+        <p class="hint-txt">Semua akun yang terdaftar tampil di sini. Kalau ada pelanggan lupa password, dia chat admin dari halaman login — permintaannya muncul di atas, lalu kamu bantu ubahkan password-nya di kartu akunnya. Password baru langsung bisa dipakai pelanggan untuk masuk.</p>
+        <div class="acc-search">
+          <input type="text" id="accountSearch" placeholder="Cari nama atau username…" aria-label="Cari akun terdaftar" autocapitalize="none" spellcheck="false">
+        </div>
+        <div class="account-list" id="accountList"></div>
+      </div>
+    </div><!-- /tab akun -->
+  </section>
+  </div><!-- /pengaturan -->
+
+  <div class="a-page" data-apage-panel="pesanan" hidden>
+  <section aria-label="Pesanan pelanggan">
+    <div class="admin-page-head">
+      <div>
+        <h2>Pesanan pelanggan</h2>
+        <p class="sub">Saring dulu statusnya, lalu ubah pesanan yang mau diatur.</p>
+      </div>
+      <button type="button" class="btn btn-soft" id="addSampleBtn">+ Tambah Pesanan Contoh</button>
+    </div>
+    <div class="filter-row" role="radiogroup" aria-label="Saring pesanan">
+      <button type="button" class="chip filter-btn" data-filter="all" role="radio" aria-checked="true">Semua</button>
+      <button type="button" class="chip filter-btn" data-filter="running" role="radio" aria-checked="false">Sedang berjalan</button>
+      <button type="button" class="chip filter-btn" data-filter="done" role="radio" aria-checked="false">Selesai</button>
+      <button type="button" class="chip filter-btn" data-filter="cancelled" role="radio" aria-checked="false">Dibatalkan</button>
+    </div>
+    <div class="admin-orders" id="adminOrders"></div>
+
+  </section>
+  </div><!-- /pesanan -->
+
+    <footer style="padding-bottom:10px">
+      <b>LaundryKu — Panel Admin (versi demo)</b> — data pesanan di halaman ini hanya contoh untuk simulasi dan tidak tersimpan permanen.
+    </footer>
+</main>
+</div><!-- /#adminView -->
+
+<div class="modal-backdrop" id="payBackdrop"></div>
+<div class="pay-panel" id="payPanel" role="dialog" aria-modal="true" aria-label="Pembayaran pesanan">
+  <div class="help-head">
+    <div class="avatar"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.1" stroke-linecap="round"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18"/></svg></div>
+    <div><b id="payTitle">Pembayaran</b><small id="paySubtitle">Selesaikan pembayaran pesananmu</small></div>
+    <button class="help-close" id="payClose" aria-label="Tutup pembayaran">✕</button>
+  </div>
+  <div class="pay-body" id="payBody"></div>
+</div>
+
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+(function(){
+  "use strict";
+  var SERVICES = [
+    {id:"cuci-setrika", name:"Cuci + Setrika", desc:"Bersih, wangi, rapi siap pakai", price:7000, pop:true},
+    {id:"cuci-kering",  name:"Cuci Kering",    desc:"Dicuci & dikeringkan, dilipat", price:5000},
+    {id:"setrika",      name:"Setrika Saja",   desc:"Untuk baju yang sudah dicuci",   price:4000}
+  ];
+  var SPEEDS = [
+    {id:"reguler", name:"Reguler", desc:"Selesai 2 hari", extra:0, eta:"2 hari"},
+    {id:"express", name:"Express", desc:"Selesai 1 hari", extra:4000, eta:"1 hari", tag:"POPULER"},
+    {id:"kilat",   name:"Kilat",   desc:"Selesai ±6 jam", extra:8000, eta:"±6 jam", tag:"TERCEPAT"}
+  ];
+  var PARFUM = ["Lavender","Ocean Fresh","Sakura","Tanpa Parfum"];
+  var PAYMENTS = [
+    {id:"qris",       name:"QRIS",          logo:"QRIS",      desc:"Semua e-wallet & m-banking", tag:"DIREKOMENDASIKAN",
+     detail:"<b>Bayar pakai QRIS.</b> Kode QR muncul setelah pesanan dibuat — pindai pakai aplikasi e-wallet atau m-banking apa pun, tanpa biaya admin."},
+    {id:"dana",       name:"DANA",          logo:"DANA",      desc:"Saldo DANA",
+     detail:"<b>Bayar pakai DANA.</b> Permintaan pembayaran dikirim ke nomor HP akun DANA kamu setelah pesanan dibuat — tinggal setujui di aplikasi, tanpa biaya admin."},
+    {id:"ovo",        name:"OVO",           logo:"OVO",       desc:"Saldo OVO",
+     detail:"<b>Bayar pakai OVO.</b> Permintaan pembayaran dikirim ke nomor HP akun OVO kamu setelah pesanan dibuat — tinggal setujui di aplikasi, tanpa biaya admin."},
+    {id:"gopay",      name:"GoPay",         logo:"GoPay",     desc:"Saldo GoPay",
+     detail:"<b>Bayar pakai GoPay.</b> Permintaan pembayaran dikirim ke nomor HP akun GoPay kamu setelah pesanan dibuat — tinggal setujui di aplikasi, tanpa biaya admin."},
+    {id:"shopeepay",  name:"ShopeePay",     logo:"ShopeePay", desc:"Saldo ShopeePay",
+     detail:"<b>Bayar pakai ShopeePay.</b> Permintaan pembayaran dikirim ke nomor HP akun ShopeePay kamu setelah pesanan dibuat — tinggal setujui di aplikasi, tanpa biaya admin."},
+    {id:"transfer",   name:"Transfer Bank", logo:"BANK",      desc:"BCA · BRI · Mandiri (Virtual Account)",
+     detail:"<b>Bayar pakai transfer bank.</b> Nomor Virtual Account BCA, BRI, atau Mandiri muncul setelah pesanan dibuat — bisa dibayar dari bank mana pun, tanpa biaya admin."},
+    {id:"tunai",      name:"Tunai",         logo:"Rp",        desc:"Bayar saat baju diantar",
+     detail:"<b>Bayar tunai.</b> Siapkan uang sebesar total bayar, dibayar ke kurir saat baju bersih diantar pulang ke rumahmu."}
+  ];
+  var BANKS = [
+    {id:"BCA", prefix:"3901"},
+    {id:"BRI", prefix:"88810"},
+    {id:"Mandiri", prefix:"89508"}
+  ];
+  function payMethod(id){
+    for(var i=0;i<PAYMENTS.length;i++) if(PAYMENTS[i].id===id) return PAYMENTS[i];
+    return PAYMENTS[0];
+  }
+  function payStatusText(o){
+    if(o.pay.status==="lunas") return "Lunas";
+    return o.pay.method==="tunai" ? "Bayar saat diantar" : "Belum dibayar";
+  }
+  var ONGKIR = 5000, GRATIS_MIN = 5;
+
+  var state = { service:SERVICES[0], speed:SPEEDS[0], weight:3, parfum:PARFUM[0], payment:PAYMENTS[0] };
+  var order = null, simTimer = null;
+  var orders = [], autoMode = true, currentRole = null;
+  /* bagi hasil keuangan: sisa omset setelah dua potongan ini = untung bersih */
+  var finance = { petugasPct:30, opsPct:20 };
+  /* akun pelanggan terdaftar (demo, hanya selama halaman dibuka) */
+  var accounts = [
+    {username:"demo",  name:"Pengguna Demo",  phone:"0812 •••• 1234", password:"laundry123", active:true, joined:"Akun contoh demo", pwChangedAt:""},
+    {username:"rina",  name:"Rina Amelia",    phone:"0813 •••• 7788", password:"rina123",    active:true, joined:"Terdaftar sejak Nov 2026", pwChangedAt:""},
+    {username:"budi",  name:"Budi Santoso",   phone:"0852 •••• 4410", password:"budi123",    active:true, joined:"Terdaftar sejak Nov 2026", pwChangedAt:""},
+    {username:"sari",  name:"Sari Wulandari", phone:"0821 •••• 9021", password:"sari123",    active:true, joined:"Terdaftar sejak Des 2026", pwChangedAt:""},
+    {username:"andi",  name:"Andi Pratama",   phone:"0819 •••• 3355", password:"andi123",    active:true, joined:"Terdaftar sejak Des 2026", pwChangedAt:""}
+  ];
+  var resetRequests = [], adminChatMsgs = [], currentAccount = null;
+
+  var $ = function(id){ return document.getElementById(id); };
+  var fmt = function(n){ return "Rp" + n.toLocaleString("id-ID"); };
+  var kgFmt = function(w){ return (w % 1 === 0 ? w : String(w).replace(".",",")) + " kg"; };
+  var esc = function(s){ return String(s).replace(/[&<>"']/g, function(c){
+    return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); };
+
+  /* bubbles in hero */
+  var hero = document.querySelector(".hero");
+  for (var i=0;i<14;i++){
+    var b=document.createElement("span"); b.className="bubble";
+    var s=10+Math.random()*46;
+    b.style.width=b.style.height=s+"px";
+    b.style.left=(Math.random()*96)+"%";
+    b.style.top=(Math.random()*85)+"%";
+    b.style.animationDuration=(3.5+Math.random()*4)+"s";
+    b.style.animationDirection = i%2 ? "alternate" : "alternate-reverse";
+    hero.appendChild(b);
+  }
+
+  /* ---------- option builders ---------- */
+  function buildOpts(el, items, get, set, render){
+    el.innerHTML="";
+    items.forEach(function(it){
+      var btn=document.createElement("button");
+      btn.type="button"; btn.className="opt"; btn.setAttribute("role","radio");
+      btn.innerHTML=render(it);
+      btn.addEventListener("click",function(){ set(it); refresh(); });
+      btn._item=it; el.appendChild(btn);
+    });
+    el._sync=function(){
+      Array.prototype.forEach.call(el.children,function(btn){
+        btn.setAttribute("aria-checked", get()===btn._item ? "true":"false");
+      });
+    };
+  }
+  function buildServiceSpeedOpts(){
+    buildOpts($("serviceOpts"), SERVICES,
+      function(){return state.service;}, function(v){state.service=v;},
+      function(s){ return (s.pop?'<span class="tag">PALING LARIS</span>':"")+"<b>"+s.name+"</b><small>"+s.desc+'</small><span class="price">'+fmt(s.price)+" / kg</span>"; });
+    buildOpts($("speedOpts"), SPEEDS,
+      function(){return state.speed;}, function(v){state.speed=v;},
+      function(s){ return (s.tag?'<span class="tag">'+s.tag+"</span>":"")+"<b>"+s.name+"</b><small>"+s.desc+'</small><span class="price">'+(s.extra? "+"+fmt(s.extra)+" / kg" : "Tanpa biaya tambahan")+"</span>"; });
+  }
+  buildServiceSpeedOpts();
+
+  var pc=$("parfumChips");
+  PARFUM.forEach(function(p){
+    var c=document.createElement("button");
+    c.type="button"; c.className="chip"; c.textContent=p; c.setAttribute("role","radio");
+    c.addEventListener("click",function(){ state.parfum=p; syncChips(); });
+    c._item=p; pc.appendChild(c);
+  });
+  var payOptsEl=$("payOpts");
+  PAYMENTS.forEach(function(pm){
+    var btn=document.createElement("button");
+    btn.type="button"; btn.className="pay-opt"; btn.setAttribute("role","radio");
+    btn.innerHTML='<span class="pay-logo '+pm.id+'">'+pm.logo+'</span>'+
+      '<span class="p-meta"><b>'+pm.name+(pm.tag?'<span class="p-tag">'+pm.tag+"</span>":"")+"</b><small>"+pm.desc+"</small></span>"+
+      '<span class="p-dot" aria-hidden="true"></span>';
+    btn.addEventListener("click",function(){ state.payment=pm; refresh(); });
+    btn._item=pm; payOptsEl.appendChild(btn);
+  });
+  payOptsEl._sync=function(){
+    Array.prototype.forEach.call(payOptsEl.children,function(btn){
+      btn.setAttribute("aria-checked", state.payment===btn._item ? "true":"false");
+    });
+  };
+  $("payBadges").innerHTML=PAYMENTS.map(function(pm){
+    return '<span class="pay-logo '+pm.id+'" title="'+pm.name+' — '+pm.desc+'">'+pm.logo+"</span>";
+  }).join("");
+
+  function syncChips(){
+    Array.prototype.forEach.call(pc.children,function(c){
+      c.setAttribute("aria-checked", state.parfum===c._item ? "true":"false");
+    });
+  }
+
+  /* ---------- weight ---------- */
+  var range=$("fWeightRange"), wInput=$("fWeight");
+  range.addEventListener("input",function(){ state.weight=parseFloat(range.value); wInput.value=range.value; refresh(); });
+  wInput.addEventListener("input",function(){
+    var v=parseFloat(wInput.value);
+    if(!isNaN(v)){ state.weight=Math.min(20,Math.max(0.5,v)); range.value=state.weight; refresh(); }
+  });
+  wInput.addEventListener("change",function(){ wInput.value=state.weight; });
+
+  /* ---------- price ---------- */
+  function calc(){
+    var base = state.service.price * state.weight;
+    var extra = state.speed.extra * state.weight;
+    var ongkir = state.weight >= GRATIS_MIN ? 0 : ONGKIR;
+    return { base:base, extra:extra, ongkir:ongkir, total:base+extra+ongkir };
+  }
+  function refresh(){
+    $("serviceOpts")._sync(); $("speedOpts")._sync(); syncChips(); payOptsEl._sync();
+    $("payDetail").innerHTML=state.payment.detail;
+    var c=calc();
+    var rows =
+      '<div class="row"><span>'+state.service.name+" · "+kgFmt(state.weight)+" × "+fmt(state.service.price)+'</span><b>'+fmt(c.base)+"</b></div>";
+    if(c.extra>0){
+      rows += '<div class="row"><span>Biaya '+state.speed.name.toLowerCase()+" · "+kgFmt(state.weight)+" × "+fmt(state.speed.extra)+'</span><b>+'+fmt(c.extra)+"</b></div>";
+    } else {
+      rows += '<div class="row"><span>Kecepatan reguler</span><b>Tanpa tambahan</b></div>';
+    }
+    rows += c.ongkir===0
+      ? '<div class="row free"><span>Antar–jemput (≥ '+GRATIS_MIN+' kg)</span><b>GRATIS</b></div>'
+      : '<div class="row"><span>Antar–jemput</span><b>'+fmt(c.ongkir)+"</b></div>";
+    rows += '<div class="row"><span>Parfum '+state.parfum+'</span><b>Gratis</b></div>';
+    rows += '<div class="row"><span>Metode pembayaran</span><b>'+state.payment.name+'</b></div>';
+    $("breakdown").innerHTML=rows;
+    $("totalPrice").textContent=fmt(c.total);
+    $("etaText").innerHTML="Layanan <b>"+state.speed.name+"</b> — baju selesai dalam <b>"+state.speed.eta+"</b> sejak dijemput kurir.";
+    var tunai = state.payment.id==="tunai";
+    $("submitBtn").textContent = tunai ? "Pesan & Jemput Baju Saya" : "Pesan & Lanjut ke Pembayaran";
+    $("payNote").innerHTML = (tunai
+      ? "Bayar tunai ke kurir saat baju diantar pulang."
+      : "Bayar pakai "+state.payment.name+" setelah pesanan dibuat — tanpa biaya admin.")+
+      "<br>Antar–jemput gratis untuk pesanan ≥ 5 kg.";
+  }
+
+  /* ---------- price cards ---------- */
+  function renderPriceCards(){
+    $("priceCards").innerHTML = SERVICES.map(function(s){
+      return '<div class="price-card'+(s.pop?" pop":"")+'"><h3>'+s.name+"</h3>"+
+        '<div class="big">'+fmt(s.price)+' <small>/ kg</small></div>'+
+        "<ul><li>"+s.desc+"</li><li>Express +"+fmt(SPEEDS[1].extra)+"/kg · Kilat +"+fmt(SPEEDS[2].extra)+"/kg</li>"+
+        "<li>Antar–jemput gratis ≥ "+GRATIS_MIN+" kg</li><li>Parfum pilihan gratis</li></ul></div>";
+    }).join("");
+  }
+  renderPriceCards();
+
+  /* ---------- tracking ---------- */
+  var STAGES = [
+    {title:"Pesanan diterima", desc:"Pesananmu masuk dan kurir sedang disiapkan.", pill:"Pesanan diterima"},
+    {title:"Kurir menuju lokasi penjemputan", desc:"Pantau kurir yang sedang berangkat ke alamatmu.", pill:"Kurir menjemput", courier:"jemput"},
+    {title:"Baju dijemput & ditimbang", desc:"Berat baju dikonfirmasi kurir di tempat.", pill:"Baju dijemput"},
+    {title:"Sedang dicuci", desc:"Bajumu sedang dicuci dengan parfum pilihanmu.", pill:"Sedang dicuci"},
+    {title:"Disetrika & dilipat", desc:"Baju bersih sedang disetrika dan dilipat rapi.", pill:"Disetrika & dilipat"},
+    {title:"Kurir mengantar pulang", desc:"Baju bersih dalam perjalanan kembali ke rumahmu.", pill:"Dalam pengantaran", courier:"antar"},
+    {title:"Selesai — baju diterima", desc:"Terima kasih! Bajumu sudah bersih, wangi, dan rapi.", pill:"Selesai"}
+  ];
+  var ICONS = [
+    '<path d="M5 3h14v18H5z"/><path d="M9 8h6M9 12h6"/>',
+    '<circle cx="6" cy="18" r="3"/><circle cx="18" cy="18" r="3"/><path d="M6 18h6l3-8h3M12 10l-2-4H7"/>',
+    '<path d="M6 8h12l-1 12H7L6 8z"/><path d="M9 8a3 3 0 016 0"/>',
+    '<rect x="5" y="3" width="14" height="18" rx="2"/><circle cx="12" cy="13" r="4.5"/>',
+    '<path d="M4 17h16l-2-6H9L4 17z"/><path d="M9 11V7h6"/>',
+    '<path d="M3 8h11v9H3zM14 11h4l3 3v3h-7z"/><circle cx="7" cy="19" r="2"/><circle cx="17" cy="19" r="2"/>',
+    '<path d="M20 6L9 17l-5-5"/>'
+  ];
+  function icon(i){
+    return '<svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">'+ICONS[i]+"</svg>";
+  }
+  function nowTime(offsetMin){
+    var d=new Date(Date.now()+(offsetMin||0)*60000);
+    return ("0"+d.getHours()).slice(-2)+"."+("0"+d.getMinutes()).slice(-2);
+  }
+
+  function renderTrack(){
+    var card=$("trackCard");
+    if(!order){
+      card.innerHTML =
+        '<div class="empty-track"><b>Belum ada pesanan yang berjalan</b>'+
+        "Buat pesanan lewat menu Pesan untuk melihat simulasi penjemputan, pencucian, dan pengantarannya — atau lihat contoh pesanan yang sedang dicuci."+
+        '<div class="track-actions" style="justify-content:center;margin-top:16px">'+
+        '<button class="btn btn-order" id="goOrderBtn" type="button" style="width:auto;margin-top:0">Buat Pesanan</button>'+
+        '<button class="btn btn-soft" id="demoTrackBtn" type="button">Lihat Contoh Pesanan Berjalan</button></div></div>';
+      $("goOrderBtn").addEventListener("click",function(){ showCustomerPage("pesan"); });
+      $("demoTrackBtn").addEventListener("click",function(){
+        startOrder({name:"Pelanggan Contoh", addr:"Jl. Contoh No. 1, Medan",
+          service:SERVICES[0], speed:SPEEDS[1], weight:4, parfum:"Lavender", payment:payMethod("qris")}, 3);
+        toast("Contoh pesanan dimuat — sedang dicuci");
+      });
+      setMachine("Menunggu pesanan masuk…","Buat pesanan lewat menu Pesan, statusnya tampil di sini",0);
+      return;
+    }
+    var st=order.stage, pct=Math.round(st/(STAGES.length-1)*100);
+    var lis=STAGES.map(function(s,i){
+      var cls = i<st ? "done" : (i===st ? "now" : "");
+      var time = i<=st ? nowTime(-(st-i)*18) : "";
+      var desc = s.desc;
+      if(i===3 && st>=3) desc="Bajumu dicuci dengan parfum "+order.parfum+".";
+      if(i===2 && st>=2) desc="Berat terkonfirmasi: "+kgFmt(order.weight)+" · "+order.service.name+".";
+      return '<li class="'+cls+'"><span class="dot">'+icon(i)+'</span><div><b>'+s.title+"</b><p>"+desc+'</p></div><span class="time">'+time+"</span></li>";
+    }).join("");
+
+    var courierHtml="";
+    if(STAGES[st].courier){
+      var jemput = STAGES[st].courier==="jemput";
+      courierHtml =
+        '<div class="side-box"><h4>'+(jemput?"Kurir penjemputan":"Kurir pengantaran")+'</h4>'+
+        '<div class="courier"><div class="avatar">AR</div><div><b>Andi — Kurir</b><small>Motor · BK 1234 XY<br>'+(jemput?"Menuju alamatmu":"Membawa baju bersihmu")+'</small></div>'+
+        '<div class="dist"><b>'+(jemput?"1,2 km":"850 m")+'</b><small>± '+(jemput?"8":"5")+' menit lagi</small></div></div></div>';
+    } else if(st<STAGES.length-1){
+      courierHtml='<div class="side-box"><h4>Status di laundry</h4><p style="margin:0;color:var(--muted);font-size:.92rem;line-height:1.6">'+
+        (st<=2 ? "Bajumu akan segera diproses begitu sampai di laundry." :
+         st<=4 ? "Bajumu sedang diproses di laundry. Kami kabari begitu siap diantar." :
+                 "Bajumu sudah rapi dan siap diantar pulang.")+"</p></div>";
+    } else {
+      courierHtml='<div class="side-box"><h4>Selesai</h4><p style="margin:0;color:var(--muted);font-size:.92rem;line-height:1.6">Baju sudah diterima. Sampai jumpa di cucian berikutnya!</p></div>';
+    }
+
+    var c=order.calc;
+    var pm=payMethod(order.pay.method);
+    var payBoxHtml;
+    if(order.pay.status==="lunas"){
+      payBoxHtml='<div class="pay-box lunas"><h4>Pembayaran lunas</h4><p>Sudah dibayar pakai <b>'+pm.name+"</b>"+
+        (order.pay.paidAt ? " pukul "+order.pay.paidAt : "")+". Terima kasih!</p></div>";
+    } else if(order.pay.method==="tunai"){
+      payBoxHtml='<div class="pay-box"><h4>Bayar tunai saat diantar</h4>'+
+        '<div class="pay-amount">'+fmt(c.total)+"</div>"+
+        "<p>Siapkan uang tunainya ya — dibayar ke kurir saat baju bersih diantar pulang.</p></div>";
+    } else {
+      payBoxHtml='<div class="pay-box belum"><h4>Selesaikan pembayaran</h4>'+
+        '<div class="pay-amount">'+fmt(c.total)+"</div>"+
+        "<p>Pesananmu belum dibayar. Bayar pakai <b>"+pm.name+"</b> biar langsung kami proses tanpa menunggu.</p>"+
+        '<button class="btn btn-order" id="payNowBtn" type="button" style="margin-top:12px">Bayar Sekarang pakai '+pm.name+"</button></div>";
+    }
+    card.innerHTML =
+      '<div class="track-head"><div class="order-code">KODE PESANAN<b>'+order.code+'</b></div>'+
+      '<span class="status-pill">'+STAGES[st].pill+"</span></div>"+
+      '<div class="progress-wrap"><div class="progress-meta"><span>Progres pesanan</span><b>'+pct+'%</b></div>'+
+      '<div class="progress"><i style="width:'+pct+'%"></i></div></div>'+
+      '<div class="track-grid"><ol class="timeline">'+lis+"</ol><div>"+
+        payBoxHtml+
+        courierHtml+
+        '<div class="side-box"><h4>Detail pesanan</h4>'+
+        '<div class="detail-row"><span>Pelanggan</span><b>'+esc(order.name)+"</b></div>"+
+        '<div class="detail-row"><span>Layanan</span><b>'+order.service.name+" · "+order.speed.name+"</b></div>"+
+        '<div class="detail-row"><span>Berat</span><b>'+kgFmt(order.weight)+"</b></div>"+
+        '<div class="detail-row"><span>Parfum</span><b>'+order.parfum+"</b></div>"+
+        '<div class="detail-row"><span>Alamat</span><b style="text-align:right;max-width:60%">'+esc(order.addr)+"</b></div>"+
+        '<div class="detail-row"><span>Metode bayar</span><b>'+pm.name+"</b></div>"+
+        '<div class="detail-row"><span>Status pembayaran</span><b>'+payStatusText(order)+"</b></div>"+
+        '<div class="detail-row" style="border-top:1px dashed var(--line);margin-top:6px;padding-top:10px"><span>Total bayar</span><b style="color:var(--teal)">'+fmt(c.total)+"</b></div>"+
+        "</div>"+
+        '<div class="track-actions">'+
+        (st<STAGES.length-1
+          ? '<button class="btn btn-soft" id="nextStageBtn" type="button">Simulasi: Tahap Berikutnya →</button>'
+          : '<button class="btn btn-soft" id="againBtn" type="button">Buat Pesanan Baru</button>')+
+        '<button class="btn btn-line" id="helpFromTrack" type="button">Butuh Bantuan?</button>'+
+        "</div></div></div>";
+
+    var nb=$("nextStageBtn");
+    if(nb) nb.addEventListener("click",function(){ advance(true); });
+    var ab=$("againBtn");
+    if(ab) ab.addEventListener("click",function(){
+      order=null; renderTrack();
+      showCustomerPage("pesan");
+    });
+    var payBtn=$("payNowBtn");
+    if(payBtn) payBtn.addEventListener("click",function(){ openPay(order); });
+    $("helpFromTrack").addEventListener("click",openHelp);
+    setMachine(STAGES[st].pill+" — "+order.code,
+      order.service.name+" · "+kgFmt(order.weight)+" · "+order.speed.name, pct);
+  }
+
+  function setMachine(status, sub, pct){
+    $("liveLabel").textContent = !order ? "SIAP" : (pct>=100 ? "SELESAI" : "SEDANG BERJALAN");
+    $("mcStatus").textContent=status;
+    $("mcSub").textContent=sub;
+    $("mcBar").style.width=pct+"%";
+  }
+
+  function advance(manual){
+    if(!order || order.cancelled || order.stage>=STAGES.length-1) return;
+    order.stage++;
+    if(order.stage===STAGES.length-1 && order.pay.method==="tunai" && order.pay.status!=="lunas"){
+      order.pay.status="lunas"; order.pay.paidAt=nowTime(0);
+    }
+    renderTrack();
+    if(order.stage===STAGES.length-1){
+      toast("Pesanan "+order.code+" selesai — baju sudah diterima");
+    }
+    if(currentRole==="admin") renderAdmin();
+  }
+  function tickSim(){
+    if(!autoMode) return;
+    if(order && !order.cancelled && order.stage<STAGES.length-1) advance(false);
+    /* saat admin membuka panel, pesanan contoh lain ikut berjalan otomatis */
+    if(currentRole==="admin" && !$("adminView").hidden){
+      var ae = document.activeElement;
+      var editing = $("adminView").contains(ae) && /INPUT|TEXTAREA|SELECT/.test(ae.tagName);
+      if(!editing){
+        for(var i=0;i<orders.length;i++){
+          var o=orders[i];
+          if(o!==order && !o.cancelled && o.stage<STAGES.length-1){
+            o.stage++;
+            if(o.stage===STAGES.length-1 && o.pay.method==="tunai" && o.pay.status!=="lunas"){
+              o.pay.status="lunas"; o.pay.paidAt=nowTime(0);
+            }
+            renderAdmin();
+            break;
+          }
+        }
+      }
+    }
+  }
+  function restartSim(){
+    stopSim();
+    simTimer=setInterval(tickSim, 6000);
+  }
+  function stopSim(){ if(simTimer){ clearInterval(simTimer); simTimer=null; } }
+
+  function calcFor(service, speed, weight){
+    var base=service.price*weight, extra=speed.extra*weight;
+    var ongkir=weight>=GRATIS_MIN?0:ONGKIR;
+    return {base:base, extra:extra, ongkir:ongkir, total:base+extra+ongkir};
+  }
+  function makeOrder(data, startStage){
+    var pm = data.payment || PAYMENTS[0];
+    var o={
+      code:"LND-"+Math.random().toString(36).slice(2,7).toUpperCase(),
+      name:data.name, phone:data.phone||"", addr:data.addr, service:data.service, speed:data.speed,
+      weight:data.weight, parfum:data.parfum, stage:startStage||0, cancelled:false,
+      calc:calcFor(data.service, data.speed, data.weight),
+      pay:{ method:pm.id, status:data.payStatus||"belum", bank:"BCA",
+            vaSuffix:String(Math.floor(10000000+Math.random()*89999999)),
+            paidAt:data.payStatus==="lunas" ? nowTime(-40) : "" }
+    };
+    orders.unshift(o);
+    return o;
+  }
+  function startOrder(data, startStage){
+    order=makeOrder(data, startStage);
+    renderTrack(); restartSim();
+  }
+
+  /* ---------- pembayaran pesanan (simulasi demo) ---------- */
+  var payTarget=null, payTimerInt=null, paySeconds=0, payExpired=false;
+  function qrSvg(seed){
+    var n=25, cell=8, h=2166136261, rects="";
+    function rnd(){ h^=h<<13; h^=h>>>17; h^=h<<5; h>>>=0; return h/4294967296; }
+    for(var i=0;i<seed.length;i++){ h^=seed.charCodeAt(i); h=Math.imul(h,16777619)>>>0; }
+    function finder(x,y,fx,fy){
+      var dx=x-fx, dy=y-fy;
+      if(dx<0||dy<0||dx>6||dy>6) return -1;
+      if(dx===0||dx===6||dy===0||dy===6) return 1;
+      if(dx>=2&&dx<=4&&dy>=2&&dy<=4) return 1;
+      return 0;
+    }
+    for(var y=0;y<n;y++) for(var x=0;x<n;x++){
+      var f=finder(x,y,0,0); if(f<0) f=finder(x,y,n-7,0); if(f<0) f=finder(x,y,0,n-7);
+      var on = f>=0 ? f===1 : rnd()>0.52;
+      if(x>=10&&x<=14&&y>=10&&y<=14) on=false;
+      if(on) rects+='<rect x="'+(x*cell)+'" y="'+(y*cell)+'" width="'+cell+'" height="'+cell+'"/>';
+    }
+    return '<svg viewBox="0 0 '+(n*cell)+' '+(n*cell)+'" role="img" aria-label="Kode QR pembayaran contoh">'+
+      '<rect width="'+(n*cell)+'" height="'+(n*cell)+'" fill="#fff"/><g fill="#0b2e35">'+rects+"</g>"+
+      '<rect x="80" y="80" width="40" height="40" rx="9" fill="#fff" stroke="#d81e26" stroke-width="2.5"/>'+
+      '<text x="100" y="105" text-anchor="middle" font-family="inherit" font-size="12" font-weight="800" fill="#d81e26">QRIS</text></svg>';
+  }
+  function vaNumber(o){
+    var bank=BANKS.filter(function(b){ return b.id===o.pay.bank; })[0] || BANKS[0];
+    return (bank.prefix+o.pay.vaSuffix).replace(/(\d{4})(?=\d)/g,"$1 ");
+  }
+  function stopPayTimer(){ if(payTimerInt){ clearInterval(payTimerInt); payTimerInt=null; } }
+  function closePay(){
+    stopPayTimer();
+    $("payBackdrop").classList.remove("open");
+    $("payPanel").classList.remove("open");
+    payTarget=null;
+  }
+  function openPay(o){
+    if(!o || o.pay.status==="lunas") return;
+    payTarget=o; paySeconds=15*60; payExpired=false;
+    renderPay();
+    $("payBackdrop").classList.add("open");
+    $("payPanel").classList.add("open");
+  }
+  $("payClose").addEventListener("click",closePay);
+  $("payBackdrop").addEventListener("click",closePay);
+  document.addEventListener("keydown",function(e){ if(e.key==="Escape") closePay(); });
+
+  function renderPay(){
+    var o=payTarget; if(!o) return;
+    var pm=payMethod(o.pay.method);
+    $("payTitle").textContent="Pembayaran "+pm.name;
+    $("paySubtitle").textContent="Pesanan "+o.code+" · "+o.service.name+" "+kgFmt(o.weight);
+    var head='<div class="pay-total"><span>Total yang harus dibayar</span><b>'+fmt(o.calc.total)+"</b></div>"+
+      '<div class="pay-method-line"><span class="pay-logo '+pm.id+'">'+pm.logo+"</span><span>"+pm.name+"</span></div>";
+    var body="", confirmLabel="Saya Sudah Bayar";
+    if(payExpired){
+      body='<p style="text-align:center;color:var(--muted);line-height:1.65;margin:18px 0 0">Kode pembayaran ini sudah kedaluwarsa.<br>Buat kode baru untuk melanjutkan pembayaran pesanan '+o.code+".</p>"+
+        '<div class="pay-actions"><button type="button" class="btn btn-order" id="payRefresh" style="margin-top:0">Buat Kode Pembayaran Baru</button></div>';
+    } else if(pm.id==="qris"){
+      body='<div class="qr-box">'+qrSvg(o.code+o.calc.total)+"</div>"+
+        '<p style="text-align:center;color:var(--muted);font-size:.9rem;line-height:1.6;margin:6px 0 0">Pindai kode QR di atas pakai aplikasi e-wallet atau m-banking apa pun, lalu periksa nominalnya sebelum membayar.</p>';
+    } else if(pm.id==="transfer"){
+      confirmLabel="Saya Sudah Transfer";
+      body='<div class="field" style="margin:18px 0 0"><span class="lbl">Pilih bank tujuan</span>'+
+        '<div class="chips" id="bankChips" role="radiogroup" aria-label="Bank tujuan">'+
+        BANKS.map(function(b){
+          return '<button type="button" class="chip bank-chip" data-bank="'+b.id+'" role="radio" aria-checked="'+(o.pay.bank===b.id)+'">'+b.id+"</button>";
+        }).join("")+"</div></div>"+
+        '<span class="lbl" style="display:block;font-weight:800;font-size:.92rem;margin-top:16px">Nomor Virtual Account '+esc(o.pay.bank)+"</span>"+
+        '<div class="va-box"><code id="vaCode">'+vaNumber(o)+'</code><button type="button" id="vaCopy">Salin</button></div>'+
+        '<p style="color:var(--muted);font-size:.9rem;line-height:1.6;margin:8px 0 0">Atas nama <b>LAUNDRYKU</b>. Transfer tepat sebesar <b>'+fmt(o.calc.total)+"</b> dari bank mana pun — pembayaran terkonfirmasi otomatis.</p>";
+    } else {
+      confirmLabel="Bayar "+fmt(o.calc.total)+" pakai "+pm.name;
+      var phone=(o.phone && o.phone.indexOf("•")<0) ? o.phone : "";
+      body='<div class="field" style="margin:18px 0 0"><label for="payPhone">Nomor HP akun '+pm.name+'</label>'+
+        '<input type="tel" id="payPhone" placeholder="08xxxxxxxxxx" value="'+esc(phone)+'" autocomplete="tel"></div>'+
+        '<p style="color:var(--muted);font-size:.9rem;line-height:1.6;margin:4px 0 0">Permintaan pembayaran akan dikirim ke nomor itu. Buka aplikasi '+pm.name+" kamu, lalu setujui pembayarannya.</p>";
+    }
+    if(!payExpired){
+      body+='<p class="pay-timer">Selesaikan dalam <b id="payTimer">15.00</b></p>'+
+        '<div class="pay-actions"><button type="button" class="btn btn-order" id="payConfirm" style="margin-top:0">'+confirmLabel+"</button>"+
+        '<button type="button" class="btn btn-soft" id="payLater">Bayar Nanti</button></div>';
+    }
+    body+='<p class="pay-note-demo">Simulasi demo — tidak ada uang sungguhan yang berpindah dan tidak ada kode pembayaran asli yang diterbitkan.</p>';
+    $("payBody").innerHTML=head+body;
+
+    var refreshBtn=$("payRefresh");
+    if(refreshBtn) refreshBtn.addEventListener("click",function(){
+      paySeconds=15*60; payExpired=false; renderPay();
+    });
+    var later=$("payLater");
+    if(later) later.addEventListener("click",function(){
+      closePay();
+      toast("Tidak apa-apa — pembayaran bisa dilanjutkan dari menu Lacak.");
+    });
+    Array.prototype.forEach.call(document.querySelectorAll(".bank-chip"),function(chip){
+      chip.addEventListener("click",function(){ o.pay.bank=chip.getAttribute("data-bank"); renderPay(); });
+    });
+    var copyBtn=$("vaCopy");
+    if(copyBtn) copyBtn.addEventListener("click",function(){
+      var num=vaNumber(o).replace(/\s/g,"");
+      function done(){ toast("Nomor Virtual Account disalin: "+num); }
+      if(navigator.clipboard && navigator.clipboard.writeText){
+        navigator.clipboard.writeText(num).then(done,function(){ done(); });
+      } else { done(); }
+    });
+    var confirmBtn=$("payConfirm");
+    if(confirmBtn) confirmBtn.addEventListener("click",function(){ confirmPay(confirmBtn); });
+
+    stopPayTimer();
+    if(!payExpired){
+      var tick=function(){
+        var el=$("payTimer"); if(!el){ stopPayTimer(); return; }
+        var m=Math.floor(paySeconds/60), sec=paySeconds%60;
+        el.textContent=("0"+m).slice(-2)+"."+("0"+sec).slice(-2);
+      };
+      tick();
+      payTimerInt=setInterval(function(){
+        paySeconds--;
+        if(paySeconds<0){ stopPayTimer(); payExpired=true; renderPay(); return; }
+        tick();
+      },1000);
+    }
+  }
+  function confirmPay(btn){
+    var o=payTarget; if(!o) return;
+    var pm=payMethod(o.pay.method);
+    if(pm.id!=="qris" && pm.id!=="transfer"){
+      var phoneEl=$("payPhone");
+      var digits=phoneEl.value.replace(/\D/g,"");
+      if(digits.length<9){
+        toast("Isi dulu nomor HP akun "+pm.name+" kamu yang benar ya.");
+        phoneEl.focus();
+        return;
+      }
+      o.phone=phoneEl.value.trim();
+    }
+    stopPayTimer();
+    btn.disabled=true;
+    btn.innerHTML='<span class="spinner" aria-hidden="true"></span> Memeriksa pembayaran…';
+    setTimeout(function(){
+      o.pay.status="lunas";
+      o.pay.paidAt=nowTime(0);
+      $("payBody").innerHTML=
+        '<div class="pay-success"><div class="check">'+
+        '<svg width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg></div>'+
+        "<h3>Pembayaran berhasil</h3>"+
+        "<p>Pesanan <b>"+o.code+"</b> sebesar <b>"+fmt(o.calc.total)+"</b> sudah lunas dibayar pakai <b>"+pm.name+"</b> pukul "+o.pay.paidAt+".<br>Kurir dan proses cucianmu bisa dipantau di menu Lacak.</p>"+
+        '<div class="pay-actions"><button type="button" class="btn btn-order" id="payDone" style="margin-top:0">Selesai</button></div></div>';
+      $("payDone").addEventListener("click",closePay);
+      renderTrack();
+      if(currentRole==="admin") renderAdmin();
+      toast("Pembayaran "+o.code+" lunas pakai "+pm.name+". Terima kasih!");
+    },1300);
+  }
+
+  /* pesanan contoh yang dikelola admin */
+  makeOrder({name:"Rina Amelia", addr:"Jl. Sisingamangaraja No. 88, Medan",
+    service:SERVICES[0], speed:SPEEDS[0], weight:5, parfum:"Sakura", payment:payMethod("qris"), payStatus:"lunas"}, 6);
+  makeOrder({name:"Budi Santoso", addr:"Jl. Brigjen Katamso No. 21, Medan",
+    service:SERVICES[1], speed:SPEEDS[1], weight:3.5, parfum:"Ocean Fresh", payment:payMethod("dana"), payStatus:"lunas"}, 4);
+  makeOrder({name:"Sari Wulandari", addr:"Jl. Titi Kuning No. 12, Medan",
+    service:SERVICES[0], speed:SPEEDS[2], weight:4, parfum:"Lavender", payment:payMethod("transfer"), payStatus:"lunas"}, 3);
+  makeOrder({name:"Andi Pratama", addr:"Jl. Amplas No. 7, Medan",
+    service:SERVICES[2], speed:SPEEDS[0], weight:2, parfum:"Tanpa Parfum", payment:payMethod("tunai"), payStatus:"belum"}, 1);
+
+  /* ---------- submit ---------- */
+  $("orderForm").addEventListener("submit",function(e){
+    e.preventDefault();
+    var name=$("fName").value.trim(), addr=$("fAddr").value.trim(), err=$("formErr");
+    if(!name || !addr){
+      err.textContent="Isi dulu nama dan alamat penjemputannya ya, biar kurir tahu harus ke mana.";
+      err.classList.add("show");
+      (!name ? $("fName") : $("fAddr")).focus();
+      return;
+    }
+    err.classList.remove("show");
+    startOrder({name:name, phone:$("fPhone").value.trim(), addr:addr, service:state.service, speed:state.speed,
+      weight:state.weight, parfum:state.parfum, payment:state.payment}, 0);
+    showCustomerPage("lacak");
+    if(state.payment.id==="tunai"){
+      toast("Pesanan diterima! Bayar tunai saat baju diantar nanti.");
+    } else {
+      toast("Pesanan diterima! Selesaikan pembayaran pakai "+state.payment.name+" ya.");
+      setTimeout(function(){ openPay(order); }, 450);
+    }
+  });
+
+  $("heroTrackBtn").addEventListener("click",function(){
+    if(!order) setTimeout(function(){ toast("Belum ada pesanan — buat dulu atau lihat contohnya"); }, 450);
+  });
+
+  /* ---------- toast ---------- */
+  var toastTimer=null;
+  function toast(msg){
+    var t=$("toast"); t.textContent=msg; t.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer=setTimeout(function(){ t.classList.remove("show"); }, 3400);
+  }
+
+  /* ---------- help center ---------- */
+  var panel=$("helpPanel"), fab=$("helpFab"), chatBox=$("chatBox"), greeted=false;
+  function addMsg(text, who){
+    var d=document.createElement("div");
+    d.className="msg "+who; d.textContent=text;
+    chatBox.appendChild(d); chatBox.scrollTop=chatBox.scrollHeight;
+  }
+  function botReply(q){
+    var s=q.toLowerCase(), r;
+    if(/lupa password|lupa pw|password|akun/.test(s))
+      r="Kalau lupa password, keluar dulu lalu tekan “Lupa password?” di halaman login — kamu akan chat langsung dengan admin. Admin bisa bantu ubahkan password akunmu, nanti password barunya dikirim lewat chat itu juga.";
+    else if(/harga|tarif|berapa|biaya/.test(s))
+      r="Harga kami: Cuci + Setrika "+fmt(SERVICES[0].price)+"/kg, Cuci Kering "+fmt(SERVICES[1].price)+"/kg, Setrika Saja "+fmt(SERVICES[2].price)+"/kg. Express tambah "+fmt(SPEEDS[1].extra)+"/kg (selesai 1 hari), Kilat tambah "+fmt(SPEEDS[2].extra)+"/kg (selesai ±6 jam). Antar–jemput gratis untuk 5 kg ke atas.";
+    else if(/lacak|status|pesanan|sampai mana|progres/.test(s))
+      r=order ? "Pesanan "+order.code+" saat ini: "+STAGES[order.stage].pill+". Detail lengkapnya ada di menu Lacak di halaman ini."
+              : "Kamu belum punya pesanan yang berjalan. Buat pesanan dulu di menu Pesan, nanti status penjemputan, pencucian, dan pengantarannya bisa dipantau di menu Lacak.";
+    else if(/jemput|antar|area|lokasi|kirim/.test(s))
+      r="Kurir kami menjemput dan mengantar ke alamatmu. Antar–jemput gratis untuk pesanan 5 kg ke atas; di bawah itu dikenakan "+fmt(ONGKIR)+". Posisi kurir bisa kamu pantau di menu Lacak.";
+    else if(/jam|buka|tutup|operasional/.test(s))
+      r="Pusat bantuan kami online 24 jam setiap hari. Penjemputan dan pengantaran dilayani pukul 07.00–21.00.";
+    else if(/cepat|kilat|express|lama|selesai/.test(s))
+      r="Reguler selesai 2 hari tanpa biaya tambahan. Express selesai 1 hari (+ "+fmt(SPEEDS[1].extra)+"/kg), dan Kilat selesai ±6 jam (+ "+fmt(SPEEDS[2].extra)+"/kg). Pilih kecepatannya saat membuat pesanan, harganya langsung terhitung otomatis.";
+    else if(/bayar|pembayaran|tunai|transfer/.test(s))
+      r="Metode pembayarannya lengkap dan tanpa biaya admin: QRIS, DANA, OVO, GoPay, ShopeePay, transfer bank (Virtual Account BCA/BRI/Mandiri), atau tunai saat baju diantar. Pilih metodenya di menu Pesan saat membuat pesanan."+
+        (order ? " Pesanan "+order.code+" kamu bayar pakai "+payMethod(order.pay.method).name+" — statusnya: "+payStatusText(order)+"." : "");
+    else if(/halo|hai|permisi|assalamu/.test(s))
+      r="Halo! Ada yang bisa kami bantu? Kamu bisa tanya soal harga, penjemputan, kecepatan layanan, atau status pesananmu.";
+    else
+      r="Terima kasih pertanyaannya. Untuk demo ini aku bisa menjawab soal harga, penjemputan, kecepatan layanan, pembayaran, dan status pesanan. Coba salah satu tombol cepat di bawah ya.";
+    setTimeout(function(){ addMsg(r,"bot"); }, 550);
+  }
+  function ask(q){ addMsg(q,"me"); botReply(q); }
+
+  var QUICK=["Berapa harganya?","Cara bayarnya gimana?","Status pesananku?","Area jemputnya mana?","Bisa selesai cepat?"];
+  QUICK.forEach(function(q){
+    var b=document.createElement("button"); b.type="button"; b.textContent=q;
+    b.addEventListener("click",function(){ ask(q); });
+    $("quickChips").appendChild(b);
+  });
+  $("chatForm").addEventListener("submit",function(e){
+    e.preventDefault();
+    var v=$("chatInput").value.trim();
+    if(!v) return;
+    $("chatInput").value=""; ask(v);
+  });
+
+  function openHelp(){
+    panel.classList.add("open"); fab.setAttribute("aria-expanded","true");
+    if(!greeted){
+      greeted=true;
+      addMsg("Halo, selamat datang di Pusat Bantuan! Kami online 24 jam. Ada yang bisa kami bantu soal pesanan laundry-mu?","bot");
+    }
+    setTimeout(function(){ $("chatInput").focus(); }, 80);
+  }
+  function closeHelp(){ panel.classList.remove("open"); fab.setAttribute("aria-expanded","false"); }
+  fab.addEventListener("click",function(){
+    panel.classList.contains("open") ? closeHelp() : openHelp();
+  });
+  $("helpClose").addEventListener("click",closeHelp);
+  document.addEventListener("keydown",function(e){ if(e.key==="Escape") closeHelp(); });
+
+  /* ---------- panel admin ---------- */
+  function fillSettings(){
+    $("setPrice0").value=SERVICES[0].price;
+    $("setPrice1").value=SERVICES[1].price;
+    $("setPrice2").value=SERVICES[2].price;
+    $("setExtraExpress").value=SPEEDS[1].extra;
+    $("setExtraKilat").value=SPEEDS[2].extra;
+    $("setOngkir").value=ONGKIR;
+    $("setPetugasPct").value=finance.petugasPct;
+    $("setOpsPct").value=finance.opsPct;
+  }
+  function optionsHtml(items, current, label){
+    return items.map(function(it,i){
+      return '<option value="'+i+'"'+(it===current?" selected":"")+">"+esc(label(it))+"</option>";
+    }).join("");
+  }
+  function renderFinance(){
+    var omset=0, omsetDone=0, omsetRunning=0, kg=0, count=0, paid=0, unpaid=0;
+    orders.forEach(function(o){
+      if(o.cancelled) return;
+      omset+=o.calc.total; kg+=o.weight; count++;
+      if(o.stage>=STAGES.length-1) omsetDone+=o.calc.total; else omsetRunning+=o.calc.total;
+      if(o.pay.status==="lunas") paid+=o.calc.total; else unpaid+=o.calc.total;
+    });
+    var petugas=Math.round(omset*finance.petugasPct/100);
+    var ops=Math.round(omset*finance.opsPct/100);
+    var untung=omset-petugas-ops;
+    var untungPct=Math.max(0,100-finance.petugasPct-finance.opsPct);
+    $("statOmset").textContent=fmt(omset);
+    $("finOmset").textContent=fmt(omset);
+    $("finPetugas").textContent="−"+fmt(petugas);
+    $("finOps").textContent="−"+fmt(ops);
+    $("finUntung").textContent=fmt(untung);
+    $("finPetugasPct").textContent=finance.petugasPct+"% dari omset — yang nyuci dapat segini";
+    $("finOpsPct").textContent=finance.opsPct+"% dari omset — listrik, air, deterjen, parfum, antar–jemput";
+    $("finUntungPct").textContent=untungPct+"% dari total omset";
+    $("barPetugas").style.width=finance.petugasPct+"%";
+    $("barOps").style.width=finance.opsPct+"%";
+    $("barUntung").style.width=untungPct+"%";
+    $("finOmsetDone").textContent=fmt(omsetDone);
+    $("finOmsetRunning").textContent=fmt(omsetRunning);
+    $("finKg").textContent=kgFmt(Math.round(kg*10)/10);
+    $("finAvg").textContent=count ? fmt(Math.round(omset/count)) : fmt(0);
+    $("finPaid").textContent=fmt(paid);
+    $("finUnpaid").textContent=fmt(unpaid);
+  }
+  function renderAdmin(){
+    var running=0, done=0;
+    orders.forEach(function(o){
+      if(o.cancelled) return;
+      if(o.stage>=STAGES.length-1) done++; else running++;
+    });
+    $("statTotal").textContent=orders.length;
+    $("statRunning").textContent=running;
+    $("statDone").textContent=done;
+    renderFinance();
+    updateAccountBadge();
+    var badge=$("adminOrderBadge");
+    badge.textContent=running;
+    badge.style.display=running ? "" : "none";
+
+    var box=$("adminOrders");
+    if(!orders.length){
+      box.innerHTML='<div class="card admin-card" style="text-align:center;color:var(--muted)">Belum ada pesanan. Tambahkan pesanan contoh untuk mulai mengelola.</div>';
+      return;
+    }
+    var visible=[];
+    orders.forEach(function(o,idx){
+      var show = adminFilter==="all"
+        || (adminFilter==="running" && !o.cancelled && o.stage<STAGES.length-1)
+        || (adminFilter==="done" && !o.cancelled && o.stage>=STAGES.length-1)
+        || (adminFilter==="cancelled" && o.cancelled);
+      if(show) visible.push({o:o, idx:idx});
+    });
+    if(!visible.length){
+      box.innerHTML='<div class="card admin-card" style="text-align:center;color:var(--muted)">Tidak ada pesanan pada saringan ini. Coba pilih saringan lain di atas.</div>';
+      return;
+    }
+    box.innerHTML=visible.map(function(item){ var o=item.o, idx=item.idx;
+      var stageOpts=STAGES.map(function(s,i){
+        return '<option value="'+i+'"'+(!o.cancelled && o.stage===i?" selected":"")+">"+esc(s.pill)+"</option>";
+      }).join("")+'<option value="cancel"'+(o.cancelled?" selected":"")+">Dibatalkan</option>";
+      return '<article class="a-order'+(o.cancelled?" is-cancelled":"")+'" data-idx="'+idx+'">'+
+        '<div class="a-head"><div class="order-code">KODE PESANAN<b>'+o.code+'</b></div>'+
+        '<span class="status-pill'+(o.cancelled?" cancelled":"")+'">'+(o.cancelled?"Dibatalkan":STAGES[o.stage].pill)+"</span>"+
+        '<span class="pay-pill '+(o.pay.status==="lunas"?"lunas":"belum")+'">'+payMethod(o.pay.method).name+" · "+payStatusText(o)+"</span>"+
+        '<div class="a-total"><span>Total bayar</span><b>'+fmt(o.calc.total)+"</b></div></div>"+
+        '<div class="a-grid">'+
+        '<div class="field"><label>Nama pelanggan</label><input type="text" class="a-name" aria-label="Nama pelanggan '+o.code+'" value="'+esc(o.name)+'"></div>'+
+        '<div class="field a-wide"><label>Alamat penjemputan</label><input type="text" class="a-addr" aria-label="Alamat penjemputan '+o.code+'" value="'+esc(o.addr)+'"></div>'+
+        '<div class="field"><label>Status pesanan</label><select class="a-stage" aria-label="Status pesanan '+o.code+'">'+stageOpts+"</select></div>"+
+        '<div class="field"><label>Layanan</label><select class="a-service" aria-label="Layanan '+o.code+'">'+
+          optionsHtml(SERVICES,o.service,function(s){return s.name+" — "+fmt(s.price)+"/kg";})+"</select></div>"+
+        '<div class="field"><label>Kecepatan</label><select class="a-speed" aria-label="Kecepatan '+o.code+'">'+
+          optionsHtml(SPEEDS,o.speed,function(s){return s.name+(s.extra?" — +"+fmt(s.extra)+"/kg":"");})+"</select></div>"+
+        '<div class="field"><label>Berat (kg)</label><input type="number" class="a-weight" aria-label="Berat pesanan '+o.code+'" min="0.5" max="50" step="0.5" value="'+o.weight+'"></div>'+
+        '<div class="field"><label>Parfum</label><select class="a-parfum" aria-label="Parfum '+o.code+'">'+
+          optionsHtml(PARFUM,o.parfum,function(p){return p;})+"</select></div>"+
+        '<div class="field"><label>Metode pembayaran</label><select class="a-payment" aria-label="Metode pembayaran '+o.code+'">'+
+          optionsHtml(PAYMENTS,payMethod(o.pay.method),function(p){return p.name;})+"</select></div>"+
+        '<div class="field"><label>Status pembayaran</label><select class="a-paystatus" aria-label="Status pembayaran '+o.code+'">'+
+          '<option value="belum"'+(o.pay.status!=="lunas"?" selected":"")+">Belum dibayar</option>"+
+          '<option value="lunas"'+(o.pay.status==="lunas"?" selected":"")+">Lunas</option></select></div>"+
+        "</div>"+
+        '<div class="a-actions">'+
+        '<button type="button" class="btn btn-save a-save">Simpan Perubahan</button>'+
+        '<button type="button" class="btn btn-soft a-next">Tahap Berikutnya →</button>'+
+        '<button type="button" class="btn btn-danger a-delete">Hapus Pesanan</button>'+
+        "</div></article>";
+    }).join("");
+
+    Array.prototype.forEach.call(box.querySelectorAll(".a-order"),function(card){
+      var o=orders[parseInt(card.getAttribute("data-idx"),10)];
+      card.querySelector(".a-save").addEventListener("click",function(){
+        var name=card.querySelector(".a-name").value.trim();
+        var addr=card.querySelector(".a-addr").value.trim();
+        var weight=parseFloat(card.querySelector(".a-weight").value);
+        if(!name || !addr || isNaN(weight) || weight<=0){
+          toast("Nama, alamat, dan berat pesanan "+o.code+" wajib diisi dengan benar.");
+          return;
+        }
+        o.name=name; o.addr=addr;
+        o.weight=Math.min(50,weight);
+        o.service=SERVICES[parseInt(card.querySelector(".a-service").value,10)];
+        o.speed=SPEEDS[parseInt(card.querySelector(".a-speed").value,10)];
+        o.parfum=PARFUM[parseInt(card.querySelector(".a-parfum").value,10)];
+        o.pay.method=PAYMENTS[parseInt(card.querySelector(".a-payment").value,10)].id;
+        o.pay.status=card.querySelector(".a-paystatus").value;
+        o.pay.paidAt = o.pay.status==="lunas" ? (o.pay.paidAt || nowTime(0)) : "";
+        var st=card.querySelector(".a-stage").value;
+        if(st==="cancel"){ o.cancelled=true; }
+        else { o.cancelled=false; o.stage=parseInt(st,10); }
+        o.calc=calcFor(o.service,o.speed,o.weight);
+        if(o===order){
+          if(o.cancelled) order=null;
+          renderTrack();
+        }
+        renderAdmin();
+        toast("Pesanan "+o.code+" diperbarui — total "+fmt(o.calc.total));
+      });
+      card.querySelector(".a-next").addEventListener("click",function(){
+        if(o.cancelled){ o.cancelled=false; }
+        else if(o.stage<STAGES.length-1){
+          o.stage++;
+          if(o.stage===STAGES.length-1 && o.pay.method==="tunai" && o.pay.status!=="lunas"){
+            o.pay.status="lunas"; o.pay.paidAt=nowTime(0);
+          }
+        }
+        else { toast("Pesanan "+o.code+" sudah selesai."); return; }
+        if(o===order) renderTrack();
+        renderAdmin();
+        toast("Pesanan "+o.code+": "+STAGES[o.stage].pill);
+      });
+      card.querySelector(".a-delete").addEventListener("click",function(){
+        orders=orders.filter(function(x){ return x!==o; });
+        if(o===order){ order=null; renderTrack(); }
+        renderAdmin();
+        toast("Pesanan "+o.code+" dihapus.");
+      });
+    });
+  }
+
+  /* ---------- akun terdaftar & permintaan reset password ---------- */
+  function pendingResets(){
+    return resetRequests.filter(function(r){ return r.status==="menunggu"; }).length;
+  }
+  function updateAccountBadge(){
+    var n=pendingResets();
+    [$("adminAccountBadge"),$("resetReqBadge")].forEach(function(b){
+      if(!b) return;
+      b.textContent=n;
+      b.style.display=n ? "" : "none";
+    });
+  }
+  function accountStats(acc){
+    var count=0, spent=0;
+    orders.forEach(function(o){
+      if(o.name===acc.name && !o.cancelled){ count++; spent+=o.calc.total; }
+    });
+    return {count:count, spent:spent};
+  }
+  function initials(name){
+    return name.split(/\s+/).slice(0,2).map(function(w){ return w.charAt(0).toUpperCase(); }).join("");
+  }
+  function renderAccounts(){
+    var reqBox=$("resetRequests");
+    if(resetRequests.length){
+      reqBox.innerHTML='<div class="card admin-card" style="margin-bottom:18px"><h3>Permintaan ubah password dari chat</h3>'+
+        '<p class="hint-txt">Pelanggan yang lupa password chat admin dari halaman login. Bantu ubahkan password-nya di kartu akun di bawah — password baru otomatis terkirim ke chat pelanggan.</p>'+
+        resetRequests.map(function(r){
+          var acc=accounts.filter(function(a){ return a.username===r.username; })[0];
+          return '<article class="req-card'+(r.status==="selesai"?" done":"")+'">'+
+            '<div class="req-head"><div><b>'+esc(acc?acc.name:r.username)+' <span style="color:var(--muted);font-weight:600">@'+esc(r.username)+'</span></b>'+
+            '<small>No. WhatsApp: '+esc(r.phone)+' · masuk pukul '+r.time+'</small></div>'+
+            '<span class="status-pill '+(r.status==="selesai"?"done-pill":"pending")+'" style="margin-left:auto">'+
+            (r.status==="selesai"?"Sudah dibantu":"Menunggu bantuan admin")+'</span></div>'+
+            '<p class="req-msg">“'+esc(r.note)+'”</p>'+
+            (r.status==="menunggu"
+              ? '<div class="req-actions"><button type="button" class="btn btn-save req-help" data-user="'+esc(r.username)+'">Bantu Ubah Password</button></div>'
+              : "")+
+            "</article>";
+        }).join("")+"</div>";
+      Array.prototype.forEach.call(reqBox.querySelectorAll(".req-help"),function(btn){
+        btn.addEventListener("click",function(){
+          var input=document.querySelector('.pw-input[data-user="'+btn.getAttribute("data-user")+'"]');
+          if(input){
+            input.scrollIntoView({behavior:"smooth",block:"center"});
+            setTimeout(function(){ input.focus(); }, 350);
+          }
+        });
+      });
+    } else {
+      reqBox.innerHTML="";
+    }
+
+    var q=($("accountSearch").value||"").trim().toLowerCase();
+    var list=accounts.filter(function(a){
+      return !q || a.name.toLowerCase().indexOf(q)>-1 || a.username.indexOf(q)>-1;
+    });
+    var box=$("accountList");
+    if(!list.length){
+      box.innerHTML='<p style="color:var(--muted);margin:0;line-height:1.6">Tidak ada akun yang cocok dengan pencarian itu.</p>';
+      return;
+    }
+    box.innerHTML=list.map(function(acc){
+      var st=accountStats(acc);
+      return '<article class="account-card'+(acc.active?"":" inactive")+'" data-user="'+esc(acc.username)+'">'+
+        '<div class="acc-head"><div class="avatar" aria-hidden="true">'+esc(initials(acc.name))+'</div>'+
+        '<div><b>'+esc(acc.name)+'</b><small>@'+esc(acc.username)+' · '+esc(acc.phone)+'<br>'+esc(acc.joined)+'</small></div>'+
+        '<span class="status-pill'+(acc.active?"":" cancelled")+'">'+(acc.active?"Aktif":"Nonaktif")+'</span></div>'+
+        '<div class="acc-meta">'+
+        '<span>Pesanan: <b>'+st.count+'</b></span>'+
+        '<span>Total belanja: <b>'+fmt(st.spent)+'</b></span>'+
+        '<span>Password: <b>••••••••</b>'+(acc.pwChangedAt?' <span>(diubah admin pukul '+acc.pwChangedAt+')</span>':"")+'</span>'+
+        "</div>"+
+        '<div class="pw-row">'+
+        '<input type="text" class="pw-input" data-user="'+esc(acc.username)+'" placeholder="Password baru untuk @'+esc(acc.username)+' (min. 6 karakter)" aria-label="Password baru untuk '+esc(acc.name)+'" autocapitalize="none" spellcheck="false" autocomplete="off">'+
+        '<button type="button" class="btn btn-save pw-save" data-user="'+esc(acc.username)+'">Ubah Password</button>'+
+        '<button type="button" class="btn btn-soft acc-toggle" data-user="'+esc(acc.username)+'">'+(acc.active?"Nonaktifkan":"Aktifkan")+'</button>'+
+        "</div></article>";
+    }).join("");
+
+    Array.prototype.forEach.call(box.querySelectorAll(".pw-save"),function(btn){
+      btn.addEventListener("click",function(){
+        var username=btn.getAttribute("data-user");
+        var acc=accounts.filter(function(a){ return a.username===username; })[0];
+        var input=box.querySelector('.pw-input[data-user="'+username+'"]');
+        var pw=input.value.trim();
+        if(!acc) return;
+        if(pw.length<6){
+          toast("Password baru untuk @"+username+" minimal 6 karakter ya.");
+          input.focus();
+          return;
+        }
+        acc.password=pw;
+        acc.pwChangedAt=nowTime(0);
+        if(username==="demo") $("demoPassText").textContent=pw;
+        var helped=false;
+        resetRequests.forEach(function(r){
+          if(r.username===username && r.status==="menunggu"){ r.status="selesai"; helped=true; }
+        });
+        if(helped){
+          adminChatMsgs.push({who:"bot", text:"Halo "+acc.name+", password akun @"+username+" sudah diubah admin. Password barunya: "+pw+" — silakan masuk pakai password itu, lalu jangan lupa dicatat ya."});
+        }
+        renderAccounts(); updateAccountBadge();
+        toast("Password @"+username+" berhasil diubah"+(helped?" — terkirim ke chat pelanggan.":"."));
+      });
+    });
+    Array.prototype.forEach.call(box.querySelectorAll(".acc-toggle"),function(btn){
+      btn.addEventListener("click",function(){
+        var username=btn.getAttribute("data-user");
+        var acc=accounts.filter(function(a){ return a.username===username; })[0];
+        if(!acc) return;
+        acc.active=!acc.active;
+        renderAccounts();
+        toast("Akun @"+username+(acc.active?" diaktifkan lagi.":" dinonaktifkan — pelanggan tidak bisa masuk."));
+      });
+    });
+  }
+  $("accountSearch").addEventListener("input",renderAccounts);
+
+  $("autoToggle").addEventListener("click",function(){
+    autoMode=!autoMode;
+    this.setAttribute("aria-pressed", autoMode?"true":"false");
+    $("autoToggleLabel").textContent=autoMode?"Mode otomatis aktif":"Mode otomatis dijeda";
+    toast(autoMode
+      ? "Mode otomatis aktif — status pesanan berjalan sendiri."
+      : "Mode otomatis dijeda — atur status pesanan secara manual.");
+  });
+
+  var SAMPLE_NAMES=["Dewi Lestari","Fajar Ramadhan","Maya Putri","Rizky Ananda","Intan Permata"];
+  var sampleCount=0;
+  $("addSampleBtn").addEventListener("click",function(){
+    adminFilter="all"; syncFilterChips();
+    var name=SAMPLE_NAMES[sampleCount % SAMPLE_NAMES.length]; sampleCount++;
+    var o=makeOrder({
+      name:name,
+      addr:"Jl. Contoh No. "+(3+sampleCount*2)+", Medan",
+      service:SERVICES[Math.floor(Math.random()*SERVICES.length)],
+      speed:SPEEDS[Math.floor(Math.random()*SPEEDS.length)],
+      weight:2+Math.floor(Math.random()*5),
+      parfum:PARFUM[Math.floor(Math.random()*PARFUM.length)],
+      payment:PAYMENTS[Math.floor(Math.random()*PAYMENTS.length)]
+    },0);
+    renderAdmin();
+    toast("Pesanan contoh "+o.code+" ("+name+") ditambahkan.");
+  });
+
+  $("saveSettingsBtn").addEventListener("click",function(){
+    var vals=["setPrice0","setPrice1","setPrice2","setExtraExpress","setExtraKilat","setOngkir","setPetugasPct","setOpsPct"]
+      .map(function(id){ return parseFloat($(id).value); });
+    if(vals.some(function(v){ return isNaN(v) || v<0; })){
+      toast("Semua harga dan persentase wajib diisi angka 0 atau lebih.");
+      return;
+    }
+    if(vals[6]+vals[7]>=100){
+      toast("Bagian petugas cuci + biaya operasional harus di bawah 100%, biar masih ada untungnya.");
+      return;
+    }
+    SERVICES[0].price=vals[0]; SERVICES[1].price=vals[1]; SERVICES[2].price=vals[2];
+    SPEEDS[1].extra=vals[3]; SPEEDS[2].extra=vals[4]; ONGKIR=vals[5];
+    finance.petugasPct=vals[6]; finance.opsPct=vals[7];
+    orders.forEach(function(o){ o.calc=calcFor(o.service,o.speed,o.weight); });
+    buildServiceSpeedOpts(); renderPriceCards(); refresh(); renderTrack(); renderAdmin();
+    toast("Pengaturan tersimpan — harga pelanggan dan hitungan untung sudah diperbarui.");
+  });
+
+  $("adminPreviewBtn").addEventListener("click",function(){
+    $("adminView").hidden=true;
+    $("appView").hidden=false;
+    $("adminReturnBar").hidden=false;
+    showCustomerPage("beranda");
+  });
+  $("adminReturnBtn").addEventListener("click",function(){
+    $("appView").hidden=true;
+    $("adminReturnBar").hidden=true;
+    $("adminView").hidden=false;
+    renderAdmin(); restartSim();
+    window.scrollTo(0,0);
+  });
+
+  /* ---------- menu navigasi pelanggan & admin ---------- */
+  var adminFilter="all";
+  function showCustomerPage(name){
+    Array.prototype.forEach.call(document.querySelectorAll("[data-cpage-panel]"),function(panel){
+      panel.hidden = panel.getAttribute("data-cpage-panel")!==name;
+    });
+    Array.prototype.forEach.call(document.querySelectorAll("[data-cpage]"),function(btn){
+      var active = btn.getAttribute("data-cpage")===name;
+      btn.classList.toggle("active", active);
+      btn.setAttribute("aria-selected", active ? "true" : "false");
+    });
+    window.scrollTo(0,0);
+  }
+  function showAdminPage(name){
+    Array.prototype.forEach.call(document.querySelectorAll("[data-apage-panel]"),function(panel){
+      panel.hidden = panel.getAttribute("data-apage-panel")!==name;
+    });
+    Array.prototype.forEach.call(document.querySelectorAll("[data-apage]"),function(btn){
+      var active = btn.getAttribute("data-apage")===name;
+      btn.classList.toggle("active", active);
+      btn.setAttribute("aria-selected", active ? "true" : "false");
+    });
+    window.scrollTo(0,0);
+  }
+  function syncFilterChips(){
+    Array.prototype.forEach.call(document.querySelectorAll(".filter-btn"),function(btn){
+      btn.setAttribute("aria-checked", btn.getAttribute("data-filter")===adminFilter ? "true" : "false");
+    });
+  }
+  Array.prototype.forEach.call(document.querySelectorAll("[data-cpage]"),function(btn){
+    btn.addEventListener("click",function(){ showCustomerPage(btn.getAttribute("data-cpage")); });
+  });
+  Array.prototype.forEach.call(document.querySelectorAll("[data-apage]"),function(btn){
+    btn.addEventListener("click",function(){ showAdminPage(btn.getAttribute("data-apage")); });
+  });
+  function showSettingsTab(name){
+    Array.prototype.forEach.call(document.querySelectorAll("[data-settings-panel]"),function(panel){
+      panel.hidden = panel.getAttribute("data-settings-panel")!==name;
+    });
+    Array.prototype.forEach.call(document.querySelectorAll("[data-settings-tab-btn]"),function(btn){
+      btn.setAttribute("aria-checked", btn.getAttribute("data-settings-tab-btn")===name ? "true" : "false");
+    });
+    if(name==="akun") renderAccounts();
+  }
+  Array.prototype.forEach.call(document.querySelectorAll("[data-settings-tab-btn]"),function(btn){
+    btn.addEventListener("click",function(){ showSettingsTab(btn.getAttribute("data-settings-tab-btn")); });
+  });
+  Array.prototype.forEach.call(document.querySelectorAll("[data-apage-go]"),function(btn){
+    btn.addEventListener("click",function(){
+      showAdminPage(btn.getAttribute("data-apage-go"));
+      var tab=btn.getAttribute("data-settings-tab");
+      if(tab) showSettingsTab(tab);
+    });
+  });
+  Array.prototype.forEach.call(document.querySelectorAll("[data-nav]"),function(link){
+    link.addEventListener("click",function(e){
+      e.preventDefault();
+      showCustomerPage(link.getAttribute("data-nav"));
+    });
+  });
+  Array.prototype.forEach.call(document.querySelectorAll(".filter-btn"),function(btn){
+    btn.addEventListener("click",function(){
+      adminFilter=btn.getAttribute("data-filter");
+      syncFilterChips();
+      renderAdmin();
+    });
+  });
+
+  /* ---------- login (akun contoh demo) ---------- */
+  var DEMO_USER="demo";
+  var ADMIN_HASH=1555050674;
+  function credHash(s){
+    var h=0x811c9dc5;
+    for(var i=0;i<s.length;i++){ h^=s.charCodeAt(i); h=Math.imul(h,0x01000193)>>>0; }
+    return h;
+  }
+  var loginView=$("loginView"), appView=$("appView"), adminView=$("adminView"), loginCard=$("loginCard");
+  var loginUser=$("loginUser"), loginPass=$("loginPass"), loginBtn=$("loginBtn"), loginMsg=$("loginMsg");
+
+  function setLoginMsg(text, kind){
+    loginMsg.textContent=text;
+    loginMsg.className="login-msg show "+kind;
+  }
+  function clearLoginMsg(){ loginMsg.className="login-msg"; loginMsg.textContent=""; }
+
+  var EYE='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-6.5 10-6.5S22 12 22 12s-3.5 6.5-10 6.5S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>';
+  var EYE_OFF='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3l18 18"/><path d="M10.6 6.1A9.8 9.8 0 0112 6c6.5 0 10 6 10 6a17.6 17.6 0 01-3.2 3.7M6.6 6.9A16.9 16.9 0 002 12s3.5 6 10 6c1.5 0 2.9-.3 4.1-.8"/><path d="M9.9 9.9a3 3 0 004.2 4.2"/></svg>';
+  var togglePass=$("togglePass");
+  togglePass.innerHTML=EYE;
+  togglePass.addEventListener("click",function(){
+    var show = loginPass.type==="password";
+    loginPass.type = show ? "text" : "password";
+    loginPass.classList.toggle("has-eye", show);
+    togglePass.innerHTML = show ? EYE_OFF : EYE;
+    togglePass.setAttribute("aria-label", show ? "Sembunyikan password" : "Lihat password");
+    togglePass.setAttribute("aria-pressed", show ? "true" : "false");
+    loginPass.focus();
+  });
+
+  $("fillDemoBtn").addEventListener("click",function(){
+    var demoAcc=accounts.filter(function(a){ return a.username===DEMO_USER; })[0];
+    loginUser.value=DEMO_USER;
+    loginPass.value=demoAcc ? demoAcc.password : "";
+    clearLoginMsg();
+    loginBtn.focus();
+    toast("Akun contoh terisi — tinggal tekan Masuk");
+  });
+
+  /* ---------- chat admin: lupa password ---------- */
+  var adminChatPanel=$("adminChatPanel"), adminChatBackdrop=$("adminChatBackdrop"), adminChatBox=$("adminChatBox");
+  function renderAdminChat(){
+    if(!adminChatMsgs.length){
+      adminChatMsgs.push({who:"bot", text:"Halo, ini admin LaundryKu. Lupa password akunmu? Isi username dan nomor WhatsApp aktifmu di bawah, nanti admin bantu ubahkan password-nya."});
+    }
+    adminChatBox.innerHTML="";
+    adminChatMsgs.forEach(function(m){
+      var d=document.createElement("div");
+      d.className="msg "+m.who; d.textContent=m.text;
+      adminChatBox.appendChild(d);
+    });
+    adminChatBox.scrollTop=adminChatBox.scrollHeight;
+  }
+  function openAdminChat(){
+    renderAdminChat();
+    adminChatBackdrop.classList.add("open");
+    adminChatPanel.classList.add("open");
+    var typed=loginUser.value.trim();
+    if(typed && !$("resetUser").value) $("resetUser").value=typed;
+    setTimeout(function(){ $("resetUser").focus(); }, 80);
+  }
+  function closeAdminChat(){
+    adminChatBackdrop.classList.remove("open");
+    adminChatPanel.classList.remove("open");
+  }
+  $("forgotBtn").addEventListener("click",openAdminChat);
+  $("adminChatClose").addEventListener("click",closeAdminChat);
+  adminChatBackdrop.addEventListener("click",closeAdminChat);
+  document.addEventListener("keydown",function(e){ if(e.key==="Escape") closeAdminChat(); });
+
+  $("resetRequestForm").addEventListener("submit",function(e){
+    e.preventDefault();
+    var username=$("resetUser").value.trim().toLowerCase();
+    var phone=$("resetPhone").value.trim();
+    var note=$("resetNote").value.trim() || "Halo admin, saya lupa password akun saya. Tolong bantu ubahkan ya.";
+    if(!username || !phone){
+      adminChatMsgs.push({who:"bot", text:"Username dan nomor WhatsApp aktifnya diisi dulu ya, biar admin bisa memeriksa akunmu."});
+      renderAdminChat();
+      (!username ? $("resetUser") : $("resetPhone")).focus();
+      return;
+    }
+    var acc=accounts.filter(function(a){ return a.username===username; })[0];
+    adminChatMsgs.push({who:"me", text:note+" (username: @"+username+", WA: "+phone+")"});
+    if(!acc){
+      adminChatMsgs.push({who:"bot", text:"Username @"+username+" tidak ditemukan di akun terdaftar. Coba periksa lagi ejaannya, atau daftar akun baru lewat tombol “Daftar di sini”."});
+    } else if(resetRequests.some(function(r){ return r.username===username && r.status==="menunggu"; })){
+      adminChatMsgs.push({who:"bot", text:"Permintaanmu untuk akun @"+username+" sudah masuk dan sedang menunggu admin. Tunggu sebentar ya, password barunya akan dikirim lewat chat ini."});
+    } else {
+      resetRequests.unshift({username:username, phone:phone, note:note, time:nowTime(0), status:"menunggu"});
+      adminChatMsgs.push({who:"bot", text:"Siap, permintaan ubah password untuk akun @"+username+" sudah terkirim ke admin. Admin akan memeriksa akunmu lalu mengirim password baru lewat chat ini. Terima kasih sudah menunggu."});
+      updateAccountBadge();
+      $("resetNote").value="";
+    }
+    renderAdminChat();
+  });
+
+  $("adminChatForm").addEventListener("submit",function(e){
+    e.preventDefault();
+    var v=$("adminChatInput").value.trim();
+    if(!v) return;
+    $("adminChatInput").value="";
+    adminChatMsgs.push({who:"me", text:v});
+    renderAdminChat();
+    setTimeout(function(){
+      adminChatMsgs.push({who:"bot", text:/lupa|password|pw/i.test(v)
+        ? "Untuk lupa password, isi username dan nomor WhatsApp aktifmu pada formulir di atas ya — admin langsung bisa bantu ubahkan."
+        : "Pesanmu sudah diterima admin. Kalau soal lupa password, isi juga formulir di atas biar admin bisa langsung memeriksa akunmu."});
+      renderAdminChat();
+    }, 550);
+  });
+
+  /* ---------- daftar akun baru ---------- */
+  function showRegister(show){
+    $("loginForm").hidden=show;
+    $("demoBox").hidden=show;
+    $("loginAlt").hidden=show;
+    $("registerForm").hidden=!show;
+    $("loginTitle").textContent=show ? "Buat akun baru" : "Selamat datang";
+    $("loginSub").textContent=show
+      ? "Daftar dulu, akunmu langsung tercatat dan bisa dipakai masuk."
+      : "Masuk dulu pakai username dan password untuk mulai pesan laundry.";
+    clearLoginMsg();
+    setTimeout(function(){ (show ? $("regName") : loginUser).focus(); }, 60);
+  }
+  $("registerBtn").addEventListener("click",function(){ showRegister(true); });
+  $("backLoginBtn").addEventListener("click",function(){ showRegister(false); });
+  $("registerForm").addEventListener("submit",function(e){
+    e.preventDefault();
+    var name=$("regName").value.trim();
+    var username=$("regUser").value.trim().toLowerCase().replace(/\s+/g,"");
+    var phone=$("regPhone").value.trim();
+    var pw=$("regPass").value;
+    if(!name || !username || !phone || pw.length<6){
+      setLoginMsg("Lengkapi dulu ya: nama, username, nomor WhatsApp, dan password minimal 6 karakter.","err");
+      return;
+    }
+    if(username==="admin" || accounts.some(function(a){ return a.username===username; })){
+      setLoginMsg("Username @"+username+" sudah dipakai akun lain. Coba username lain ya.","err");
+      $("regUser").focus();
+      return;
+    }
+    accounts.push({username:username, name:name, phone:phone, password:pw, active:true,
+      joined:"Baru terdaftar (demo)", pwChangedAt:""});
+    showRegister(false);
+    loginUser.value=username;
+    loginPass.value="";
+    setLoginMsg("Akun @"+username+" berhasil dibuat dan sudah tercatat di akun terdaftar. Silakan masuk pakai password yang barusan kamu buat.","info");
+    loginPass.focus();
+  });
+
+  $("loginForm").addEventListener("submit",function(e){
+    e.preventDefault();
+    var u=loginUser.value.trim().toLowerCase(), p=loginPass.value;
+    if(!u || !p){
+      setLoginMsg("Username dan password wajib diisi dulu ya.","err");
+      (!u ? loginUser : loginPass).focus();
+      return;
+    }
+    loginBtn.disabled=true;
+    loginBtn.textContent="Memeriksa…";
+    clearLoginMsg();
+    setTimeout(function(){
+      loginBtn.disabled=false;
+      loginBtn.textContent="Masuk";
+      if(credHash(u+":"+p)===ADMIN_HASH){
+        currentRole="admin";
+        loginView.hidden=true;
+        appView.hidden=true;
+        adminView.hidden=false;
+        $("userAvatar").textContent="A";
+        $("userName").textContent="Admin";
+        $("userMeta").textContent="Mode pratinjau pelanggan";
+        fillSettings(); renderAdmin(); renderAccounts(); restartSim();
+        showAdminPage("ringkasan");
+        showSettingsTab("harga");
+        var pending=pendingResets();
+        toast(pending
+          ? "Selamat datang, Admin! Ada "+pending+" permintaan ubah password menunggu di Pengaturan → Akun Terdaftar."
+          : "Selamat datang, Admin! Kelola pesanan pelanggan dari panel ini.");
+      } else if(accounts.some(function(a){ return a.username===u && a.password===p && !a.active; })){
+        setLoginMsg("Akun @"+u+" sedang dinonaktifkan admin. Tekan “Lupa password?” untuk chat admin dan minta diaktifkan lagi.","err");
+      } else if(accounts.some(function(a){ return a.username===u && a.password===p && a.active; })){
+        currentAccount=accounts.filter(function(a){ return a.username===u; })[0];
+        currentRole="customer";
+        loginView.hidden=true;
+        adminView.hidden=true;
+        appView.hidden=false;
+        $("adminReturnBar").hidden=true;
+        $("userAvatar").textContent=initials(currentAccount.name);
+        $("userName").textContent=currentAccount.name;
+        $("userMeta").textContent="@"+currentAccount.username+(u===DEMO_USER?" · akun contoh":" · pelanggan");
+        showCustomerPage("beranda");
+        $("fName").value=currentAccount.name;
+        toast("Selamat datang, "+currentAccount.name+"! Silakan buat pesanan.");
+      } else {
+        setLoginMsg("Username atau password salah. Pakai akun contoh di bawah, atau tekan “Lupa password?” untuk chat admin minta dibantu ubah.","err");
+        loginCard.classList.remove("shake");
+        void loginCard.offsetWidth;
+        loginCard.classList.add("shake");
+        loginPass.select();
+      }
+    }, 650);
+  });
+
+  function doLogout(){
+    closeHelp();
+    closeAdminChat();
+    currentRole=null;
+    currentAccount=null;
+    showRegister(false);
+    appView.hidden=true;
+    adminView.hidden=true;
+    $("adminReturnBar").hidden=true;
+    showCustomerPage("beranda");
+    showAdminPage("ringkasan");
+    loginView.hidden=false;
+    loginPass.value="";
+    clearLoginMsg();
+    window.scrollTo(0,0);
+    toast("Sudah keluar. Sampai jumpa lagi!");
+    setTimeout(function(){ loginUser.focus(); }, 60);
+  }
+  $("logoutBtn").addEventListener("click",doLogout);
+  $("adminLogoutBtn").addEventListener("click",doLogout);
+
+  refresh();
+  renderTrack();
+  setTimeout(function(){ loginUser.focus(); }, 120);
+})();
+</script>
+</body>
+</html>
