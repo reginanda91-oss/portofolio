@@ -1321,9 +1321,26 @@
   function icon(i){
     return '<svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">'+ICONS[i]+"</svg>";
   }
-  function nowTime(offsetMin){
-    var d=new Date(Date.now()+(offsetMin||0)*60000);
+  function fmtTime(ms){
+    var d=new Date(ms);
     return ("0"+d.getHours()).slice(-2)+"."+("0"+d.getMinutes()).slice(-2);
+  }
+  function fmtTimeSec(ms){
+    var d=new Date(ms);
+    return fmtTime(ms)+"."+("0"+d.getSeconds()).slice(-2);
+  }
+  function nowTime(offsetMin){
+    return fmtTime(Date.now()+(offsetMin||0)*60000);
+  }
+  /* Jam tiap tahap dicatat saat tahapnya benar-benar terjadi, jadi tidak
+     pernah mundur mendahului jam pesanan dibuat / dibayar. */
+  function setStage(o, stage){
+    if(stage>o.stage){
+      for(var i=o.stage+1;i<=stage;i++) o.stageTimes[i]=Date.now();
+    } else if(stage<o.stage){
+      o.stageTimes.length=stage+1;
+    }
+    o.stage=stage;
   }
 
   function renderTrack(){
@@ -1344,10 +1361,10 @@
       setMachine("Menunggu pesanan masuk…","Buat pesanan lewat menu Pesan, statusnya tampil di sini",0);
       return;
     }
-    var st=order.stage, pct=Math.round(st/(STAGES.length-1)*100);
+    var st=order.stage, pct=Math.round((st+1)/STAGES.length*100);
     var lis=STAGES.map(function(s,i){
       var cls = i<st ? "done" : (i===st ? "now" : "");
-      var time = i<=st ? nowTime(-(st-i)*18) : "";
+      var time = (i<=st && order.stageTimes[i]) ? fmtTimeSec(order.stageTimes[i]) : "";
       var desc = s.desc;
       if(i===3 && st>=3) desc="Bajumu dicuci dengan parfum "+order.parfum+".";
       if(i===2 && st>=2) desc="Berat terkonfirmasi: "+kgFmt(order.weight)+" · "+order.service.name+".";
@@ -1374,8 +1391,8 @@
     var pm=payMethod(order.pay.method);
     var payBoxHtml;
     if(order.pay.status==="lunas"){
-      payBoxHtml='<div class="pay-box lunas"><h4>Pembayaran lunas</h4><p>Sudah dibayar pakai <b>'+pm.name+"</b>"+
-        (order.pay.paidAt ? " pukul "+order.pay.paidAt : "")+". Terima kasih!</p></div>";
+      payBoxHtml='<div class="pay-box lunas"><h4>Pembayaran lunas</h4><p>Sudah dibayar pakai&nbsp;<b>'+pm.name+"</b>"+
+        (order.pay.paidAt ? "&nbsp;pukul&nbsp;"+order.pay.paidAt : "")+". Terima kasih!</p></div>";
     } else if(order.pay.method==="tunai"){
       payBoxHtml='<div class="pay-box"><h4>Bayar tunai saat diantar</h4>'+
         '<div class="pay-amount">'+fmt(c.total)+"</div>"+
@@ -1383,13 +1400,13 @@
     } else {
       payBoxHtml='<div class="pay-box belum"><h4>Selesaikan pembayaran</h4>'+
         '<div class="pay-amount">'+fmt(c.total)+"</div>"+
-        "<p>Pesananmu belum dibayar. Bayar pakai <b>"+pm.name+"</b> biar langsung kami proses tanpa menunggu.</p>"+
+        "<p>Pesananmu belum dibayar. Bayar pakai&nbsp;<b>"+pm.name+"</b>&nbsp;biar langsung kami proses tanpa menunggu.</p>"+
         '<button class="btn btn-order" id="payNowBtn" type="button" style="margin-top:12px">Bayar Sekarang pakai '+pm.name+"</button></div>";
     }
     card.innerHTML =
       '<div class="track-head"><div class="order-code">KODE PESANAN<b>'+order.code+'</b></div>'+
       '<span class="status-pill">'+STAGES[st].pill+"</span></div>"+
-      '<div class="progress-wrap"><div class="progress-meta"><span>Progres pesanan</span><b>'+pct+'%</b></div>'+
+      '<div class="progress-wrap"><div class="progress-meta"><span>Progres pesanan · tahap '+(st+1)+' dari '+STAGES.length+'</span><b>'+pct+'%</b></div>'+
       '<div class="progress"><i style="width:'+pct+'%"></i></div></div>'+
       '<div class="track-grid"><ol class="timeline">'+lis+"</ol><div>"+
         payBoxHtml+
@@ -1434,7 +1451,7 @@
 
   function advance(manual){
     if(!order || order.cancelled || order.stage>=STAGES.length-1) return;
-    order.stage++;
+    setStage(order, order.stage+1);
     if(order.stage===STAGES.length-1 && order.pay.method==="tunai" && order.pay.status!=="lunas"){
       order.pay.status="lunas"; order.pay.paidAt=nowTime(0);
     }
@@ -1455,7 +1472,7 @@
         for(var i=0;i<orders.length;i++){
           var o=orders[i];
           if(o!==order && !o.cancelled && o.stage<STAGES.length-1){
-            o.stage++;
+            setStage(o, o.stage+1);
             if(o.stage===STAGES.length-1 && o.pay.method==="tunai" && o.pay.status!=="lunas"){
               o.pay.status="lunas"; o.pay.paidAt=nowTime(0);
             }
@@ -1479,14 +1496,19 @@
   }
   function makeOrder(data, startStage){
     var pm = data.payment || PAYMENTS[0];
+    var stage0 = startStage||0, now = Date.now();
+    /* Pesanan baru mulai sekarang; pesanan contoh yang sudah berjalan
+       dianggap dibuat lebih dulu, tahapnya berjarak ±18 menit ke belakang. */
+    var stageTimes=[];
+    for(var i=0;i<=stage0;i++) stageTimes[i]=now-(stage0-i)*18*60000;
     var o={
       code:"LND-"+Math.random().toString(36).slice(2,7).toUpperCase(),
       name:data.name, phone:data.phone||"", addr:data.addr, service:data.service, speed:data.speed,
-      weight:data.weight, parfum:data.parfum, stage:startStage||0, cancelled:false,
+      weight:data.weight, parfum:data.parfum, stage:stage0, stageTimes:stageTimes, cancelled:false,
       calc:calcFor(data.service, data.speed, data.weight),
       pay:{ method:pm.id, status:data.payStatus||"belum", bank:"BCA",
             vaSuffix:String(Math.floor(10000000+Math.random()*89999999)),
-            paidAt:data.payStatus==="lunas" ? nowTime(-40) : "" }
+            paidAt:data.payStatus==="lunas" ? fmtTime(Math.min(now, stageTimes[0]+5*60000)) : "" }
     };
     orders.unshift(o);
     return o;
@@ -1642,7 +1664,7 @@
         '<div class="pay-success"><div class="check">'+
         '<svg width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg></div>'+
         "<h3>Pembayaran berhasil</h3>"+
-        "<p>Pesanan <b>"+o.code+"</b> sebesar <b>"+fmt(o.calc.total)+"</b> sudah lunas dibayar pakai <b>"+pm.name+"</b> pukul "+o.pay.paidAt+".<br>Kurir dan proses cucianmu bisa dipantau di menu Lacak.</p>"+
+        "<p>Pesanan&nbsp;<b>"+o.code+"</b>&nbsp;sebesar&nbsp;<b>"+fmt(o.calc.total)+"</b>&nbsp;sudah lunas dibayar pakai&nbsp;<b>"+pm.name+"</b>&nbsp;pukul&nbsp;"+o.pay.paidAt+".<br>Kurir dan proses cucianmu bisa dipantau di menu Lacak.</p>"+
         '<div class="pay-actions"><button type="button" class="btn btn-order" id="payDone" style="margin-top:0">Selesai</button></div></div>';
       $("payDone").addEventListener("click",closePay);
       renderTrack();
@@ -1887,7 +1909,7 @@
         o.pay.paidAt = o.pay.status==="lunas" ? (o.pay.paidAt || nowTime(0)) : "";
         var st=card.querySelector(".a-stage").value;
         if(st==="cancel"){ o.cancelled=true; }
-        else { o.cancelled=false; o.stage=parseInt(st,10); }
+        else { o.cancelled=false; setStage(o, parseInt(st,10)); }
         o.calc=calcFor(o.service,o.speed,o.weight);
         if(o===order){
           if(o.cancelled) order=null;
@@ -1899,7 +1921,7 @@
       card.querySelector(".a-next").addEventListener("click",function(){
         if(o.cancelled){ o.cancelled=false; }
         else if(o.stage<STAGES.length-1){
-          o.stage++;
+          setStage(o, o.stage+1);
           if(o.stage===STAGES.length-1 && o.pay.method==="tunai" && o.pay.status!=="lunas"){
             o.pay.status="lunas"; o.pay.paidAt=nowTime(0);
           }
