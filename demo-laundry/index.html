@@ -233,7 +233,7 @@
   .summary{top:152px}
 
   /* ---------- Login ---------- */
-  .login-view{min-height:100dvh;display:grid;place-items:center;padding:26px 18px calc(26px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+  .login-view{min-height:100dvh;display:grid;place-items:center;padding:26px 18px calc(104px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
   .login-card{width:100%;max-width:960px;display:grid;grid-template-columns:1fr 1fr;background:var(--surface);border:1px solid var(--line);border-radius:24px;overflow:hidden;box-shadow:var(--shadow)}
   .login-card.shake{animation:shake .4s ease}
   @keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-7px)}55%{transform:translateX(6px)}80%{transform:translateX(-3px)}}
@@ -281,6 +281,39 @@
   .btn-fill{width:100%;margin-top:13px;background:var(--surface);border:1.5px solid #d9a400;color:var(--sun-ink);padding:11px;font-size:.93rem}
   .btn-fill:hover{background:var(--sun);color:#4a3200}
   .login-alt{text-align:center;color:var(--muted);font-size:.9rem;margin:20px 0 0}
+
+  /* ---------- WhatsApp: minta akun admin + tombol mengambang ---------- */
+  .admin-wa{
+    display:flex;align-items:center;gap:12px;margin-top:14px;padding:13px 16px;min-height:54px;
+    border:1.5px solid rgba(15,122,61,.45);border-radius:16px;background:rgba(37,211,102,.12);
+    color:var(--ink);text-decoration:none;font-size:.95rem;line-height:1.45;
+    transition:background .15s,border-color .15s;
+  }
+  .admin-wa:hover{background:rgba(37,211,102,.22);border-color:#0f7a3d}
+  .admin-wa:focus-visible,.wa-fab:focus-visible{outline:3px solid var(--aqua);outline-offset:2px}
+  .admin-wa .wa-ic{
+    flex:none;width:38px;height:38px;border-radius:50%;background:#0f7a3d;color:#fff;
+    display:grid;place-items:center;
+  }
+  .admin-wa b{color:#0b6b34;white-space:nowrap}
+  @media (prefers-color-scheme:dark){.admin-wa b{color:#4be38a}}
+  .admin-wa .wa-arr{margin-left:auto;flex:none;color:#0f7a3d;font-weight:800;font-size:1.15rem}
+  @media (prefers-color-scheme:dark){.admin-wa .wa-arr{color:#4be38a}}
+  .wa-fab{
+    position:fixed;left:18px;z-index:60;display:flex;align-items:center;gap:9px;
+    bottom:calc(18px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+    background:#0f7a3d;color:#fff;border-radius:999px;padding:13px 19px 13px 15px;min-height:54px;
+    font-weight:800;font-size:.98rem;text-decoration:none;box-shadow:0 14px 32px rgba(15,122,61,.38);
+    transition:background .15s,transform .15s;
+  }
+  .wa-fab:hover{background:#0b6b34}
+  .wa-fab:active{transform:scale(.98)}
+  .wa-fab svg{flex:none}
+  @media (max-width:520px){
+    .wa-fab{left:14px;padding:12px 16px 12px 13px;font-size:.92rem;min-height:50px;
+      bottom:calc(14px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+    .admin-wa{padding:12px 14px;font-size:.92rem}
+  }
 
   /* ---------- Topbar (setelah login) ---------- */
   .topbar{position:sticky;top:0;z-index:55;background:var(--surface);border-bottom:1px solid var(--line)}
@@ -476,7 +509,7 @@
   .admin-return{background:var(--sun);color:#4a3200}
   .admin-return-in{display:flex;align-items:center;gap:12px;padding-top:9px;padding-bottom:9px;font-weight:700;font-size:.9rem;flex-wrap:wrap}
   .admin-return button{margin-left:auto;background:#4a3200;color:#fff;border:none;border-radius:10px;padding:8px 14px;font-weight:800;font-size:.87rem;min-height:40px}
-  .admin-main{padding-bottom:40px}
+  .admin-main{padding-bottom:110px}
   .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:18px}
   .stat{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:18px;box-shadow:var(--shadow)}
   .stat span{display:block;color:var(--muted);font-size:.84rem;font-weight:700;margin-bottom:5px}
@@ -544,7 +577,7 @@
   }
   @media (max-width:520px){
     .user-chip .u-meta{display:none}
-    .login-view{padding:16px 12px calc(16px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+    .login-view{padding:16px 12px calc(96px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
     .login-form{padding:24px 20px 26px}
     .login-side{padding:22px 20px 18px}
   }
@@ -628,6 +661,12 @@
         <p>Ini masih versi demo, jadi semua pengunjung memakai satu akun contoh yang sama. Pakai akun di atas untuk masuk dan mencoba menu pesannya.</p>
         <button type="button" class="btn btn-fill" id="fillDemoBtn">Isi Otomatis Akun Contoh</button>
       </div>
+
+      <a class="admin-wa" id="adminWaLine" href="https://wa.me/6283185854263?text=Halo%2C%20saya%20lagi%20lihat%20demo%20LaundryKu%20dan%20mau%20coba%20panel%20adminnya.%20Boleh%20minta%20akun%20admin%20demo-nya%3F%20Terima%20kasih." target="_blank" rel="noopener noreferrer" aria-label="Mau coba panel admin? Chat WhatsApp ke 0831-8585-4263 untuk meminta akun admin demo">
+        <span class="wa-ic" aria-hidden="true"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/><path transform="translate(6.2 6.2) scale(0.48)" fill="#fff" stroke="none" d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6A19.79 19.79 0 0 1 2.12 4.18 2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z"/></svg></span>
+        <span>Mau coba panel admin? <b>Chat WhatsApp</b></span>
+        <span class="wa-arr" aria-hidden="true">→</span>
+      </a>
 
       <p class="login-alt" id="loginAlt">Belum punya akun? <button type="button" class="link-btn" id="registerBtn" style="padding:2px">Daftar di sini</button></p>
 
@@ -1105,6 +1144,12 @@
   </div>
   <div class="pay-body" id="payBody"></div>
 </div>
+
+<!-- Tombol WhatsApp mengambang: selalu terlihat di semua halaman demo -->
+<a class="wa-fab" href="https://wa.me/6283185854263?text=Halo%2C%20saya%20lagi%20lihat%20demo%20aplikasi%20laundry%20%28LaundryKu%29%20dan%20mau%20tanya-tanya%20soal%20demonya.%20Boleh%20dibantu%3F" target="_blank" rel="noopener noreferrer" aria-label="Chat WhatsApp ke 0831-8585-4263 untuk bertanya tentang demo LaundryKu">
+  <svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/><path transform="translate(6.2 6.2) scale(0.48)" fill="#fff" stroke="none" d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6A19.79 19.79 0 0 1 2.12 4.18 2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+  <span>Chat WhatsApp</span>
+</a>
 
 <div class="toast" id="toast" role="status"></div>
 
@@ -2303,6 +2348,7 @@
   function showRegister(show){
     $("loginForm").hidden=show;
     $("demoBox").hidden=show;
+    $("adminWaLine").hidden=show;
     $("loginAlt").hidden=show;
     $("registerForm").hidden=!show;
     $("loginTitle").textContent=show ? "Buat akun baru" : "Selamat datang";
@@ -2415,7 +2461,6 @@
 
   refresh();
   renderTrack();
-  setTimeout(function(){ loginUser.focus(); }, 120);
 })();
 </script>
 </body>
