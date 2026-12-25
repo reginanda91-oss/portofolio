@@ -99,7 +99,7 @@
   .stat{text-align:center}
   .stat b{display:block;font-size:1.9rem;font-weight:800;color:var(--blue);line-height:1.15}
   .stat>span{font-size:.9rem;color:var(--muted)}
-  .stat b span{font-size:inherit;color:inherit}
+  .stat b span{font-size:inherit;color:inherit;display:inline-block;font-variant-numeric:tabular-nums;will-change:transform}
 
   .profile-card{
     justify-self:center;width:min(360px,100%);border-radius:34px;padding:6px;
@@ -701,22 +701,41 @@
     });
   });
 
-  /* Count-up stats */
+  /* Count-up stats: angka menghitung naik dari 0 ke nilai akhir.
+     Nilai akhir tetap tertulis di HTML, jadi tampil benar walau JS gagal.
+     Selama animasi ditampilkan satu angka desimal (koma) supaya
+     gerakannya kelihatan walau nilai akhirnya kecil (6, 4, 1),
+     lalu berhenti tepat di nilai akhir sebagai bilangan bulat. */
   function countUp(el){
     var target = parseInt(el.getAttribute("data-count"),10) || 0;
     if (reduced) { el.textContent = target; return; }
-    var start = null;
-    function step(ts){
-      if (!start) start = ts;
-      var p = Math.min((ts-start)/1100, 1);
-      el.textContent = Math.round(target * (1-Math.pow(1-p,3)));
-      if (p < 1) requestAnimationFrame(step);
-    }
-    requestAnimationFrame(step);
+    var delay = parseInt(el.getAttribute("data-delay"),10) || 0;
+    var duration = 1600;
+    setTimeout(function(){
+      var start = null;
+      function step(ts){
+        if (!start) start = ts;
+        var p = Math.min((ts-start)/duration, 1);
+        /* easeInOutCubic: pelan di awal, cepat di tengah, melambat di akhir */
+        var eased = p < .5 ? 4*p*p*p : 1 - Math.pow(-2*p+2,3)/2;
+        if (p < 1) {
+          el.textContent = (target * eased).toFixed(1).replace(".", ",");
+          el.style.transform = "scale(" + (1 + .1*Math.sin(p*Math.PI)).toFixed(3) + ")";
+          requestAnimationFrame(step);
+        } else {
+          el.textContent = target;
+          el.style.transform = "";
+        }
+      }
+      requestAnimationFrame(step);
+    }, delay);
   }
   var counters = document.querySelectorAll("[data-count]");
   if ("IntersectionObserver" in window && !reduced) {
-    counters.forEach(function(el){ el.textContent = "0"; });
+    counters.forEach(function(el, i){
+      el.textContent = "0,0";
+      el.setAttribute("data-delay", i * 180);
+    });
     var cio = new IntersectionObserver(function(entries){
       entries.forEach(function(e){
         if (!e.isIntersecting) return;
