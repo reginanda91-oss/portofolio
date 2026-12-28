@@ -5,13 +5,17 @@
 //   layanan AI lewat alamat dan model yang dibaca dari Environment Variable.
 // - Kunci, alamat, dan model TIDAK ditulis di dalam kode ini. Semuanya dibaca
 //   dari Environment Variable Vercel:
-//     AI_KEY_1, AI_BASE_URL, AI_MODEL, AI_KEY_2, AI_MODEL_2, AI_MODEL_3
+//     AI_KEY_1, AI_BASE_URL, AI_MODEL, AI_KEY_2, AI_MODEL_2, AI_MODEL_3,
+//     AI_KEY_4, AI_BASE_URL_2, AI_MODEL_4
 // - Kalau permintaan dengan kunci/model pertama gagal (misalnya kuota
 //   habis), dicoba berurutan dengan pasangan berikutnya: kunci kedua +
-//   model keduanya, lalu kunci pertama + model ketiga. Tiap model punya
+//   model keduanya, lalu kunci pertama + model ketiga, lalu kunci keempat
+//   di penyedia kedua (AI_BASE_URL_2 + AI_MODEL_4). Tiap model punya
 //   jatah kuota sendiri di penyedia yang sama, jadi memakai beberapa model
-//   menambah total jatah harian. Kalau AI_MODEL_2 atau AI_MODEL_3 tidak
-//   diisi, pasangan itu dilewati.
+//   menambah total jatah harian. Urutan percobaan selalu mulai dari yang
+//   pertama, jadi begitu kuota model awal terisi lagi, permintaan
+//   berikutnya otomatis kembali memakai model awal — begitu seterusnya.
+//   Pasangan yang kuncinya/modelnya/alamatnya tidak diisi dilewati.
 // - Jawaban dialirkan kembali ke halaman demo kata demi kata (streaming).
 // - Dibatasi 10 pesan per menit per pengunjung (per alamat IP).
 
@@ -119,6 +123,9 @@ module.exports = async (req, res) => {
   const key2 = (process.env.AI_KEY_2 || "").trim();
   const model2 = (process.env.AI_MODEL_2 || "").trim() || model;
   const model3 = (process.env.AI_MODEL_3 || "").trim();
+  const baseUrl2 = (process.env.AI_BASE_URL_2 || "").trim();
+  const model4 = (process.env.AI_MODEL_4 || "").trim();
+  const key4 = (process.env.AI_KEY_4 || "").trim();
   if (!baseUrl || !model || !key1) {
     return res.status(503).json({ error: "not_configured" });
   }
@@ -142,19 +149,21 @@ module.exports = async (req, res) => {
   const controller = new AbortController();
   req.on("close", () => controller.abort());
 
-  // Coba pasangan (kunci, model) berurutan sampai ada yang berhasil.
+  // Coba pasangan (kunci, model, alamat) berurutan sampai ada yang berhasil.
   // Kunci 1 + model 1, lalu kunci 2 + model 2 (kalau ada), lalu kunci 1 +
-  // model 3 (kalau ada). Hanya lanjut ke pasangan berikutnya kalau yang
+  // model 3 (kalau ada), lalu kunci 4 + model 4 di penyedia kedua
+  // (kalau ketiganya diisi). Hanya lanjut ke pasangan berikutnya kalau yang
   // sekarang ditolak atau layanannya gagal (401, 403, 429, 500, 502, 503).
-  const attempts = [{ key: key1, model }];
-  if (key2) attempts.push({ key: key2, model: model2 });
-  if (model3) attempts.push({ key: key1, model: model3 });
+  const attempts = [{ key: key1, model, baseUrl }];
+  if (key2) attempts.push({ key: key2, model: model2, baseUrl });
+  if (model3) attempts.push({ key: key1, model: model3, baseUrl });
+  if (key4 && baseUrl2 && model4) attempts.push({ key: key4, model: model4, baseUrl: baseUrl2 });
 
   let upstream = null;
   for (const attempt of attempts) {
     if (controller.signal.aborted) return;
     try {
-      const res = await callAi({ baseUrl, model: attempt.model, key: attempt.key, messages, signal: controller.signal });
+      const res = await callAi({ baseUrl: attempt.baseUrl, model: attempt.model, key: attempt.key, messages, signal: controller.signal });
       if (res.ok) {
         upstream = res;
         break;
