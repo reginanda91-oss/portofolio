@@ -5,11 +5,13 @@
 //   layanan AI lewat alamat dan model yang dibaca dari Environment Variable.
 // - Kunci, alamat, dan model TIDAK ditulis di dalam kode ini. Semuanya dibaca
 //   dari Environment Variable Vercel:
-//     AI_KEY_1, AI_BASE_URL, AI_MODEL, AI_KEY_2, AI_MODEL_2
-// - Kalau permintaan dengan kunci pertama gagal (misalnya kuota habis),
-//   dicoba sekali lagi dengan kunci kedua dan model keduanya
-//   (AI_KEY_2 + AI_MODEL_2). Kalau AI_MODEL_2 tidak diisi, kunci kedua
-//   memakai model yang sama dengan kunci pertama.
+//     AI_KEY_1, AI_BASE_URL, AI_MODEL, AI_KEY_2, AI_MODEL_2, AI_MODEL_3
+// - Kalau permintaan dengan kunci/model pertama gagal (misalnya kuota
+//   habis), dicoba berurutan dengan pasangan berikutnya: kunci kedua +
+//   model keduanya, lalu kunci pertama + model ketiga. Tiap model punya
+//   jatah kuota sendiri di penyedia yang sama, jadi memakai beberapa model
+//   menambah total jatah harian. Kalau AI_MODEL_2 atau AI_MODEL_3 tidak
+//   diisi, pasangan itu dilewati.
 // - Jawaban dialirkan kembali ke halaman demo kata demi kata (streaming).
 // - Dibatasi 10 pesan per menit per pengunjung (per alamat IP).
 
@@ -116,6 +118,7 @@ module.exports = async (req, res) => {
   const key1 = (process.env.AI_KEY_1 || "").trim();
   const key2 = (process.env.AI_KEY_2 || "").trim();
   const model2 = (process.env.AI_MODEL_2 || "").trim() || model;
+  const model3 = (process.env.AI_MODEL_3 || "").trim();
   if (!baseUrl || !model || !key1) {
     return res.status(503).json({ error: "not_configured" });
   }
@@ -139,26 +142,31 @@ module.exports = async (req, res) => {
   const controller = new AbortController();
   req.on("close", () => controller.abort());
 
-  let upstream;
-  try {
-    upstream = await callAi({ baseUrl, model, key: key1, messages, signal: controller.signal });
-  } catch (e) {
-    if (controller.signal.aborted) return;
-    return res.status(502).json({ error: "upstream_error" });
-  }
+  // Coba pasangan (kunci, model) berurutan sampai ada yang berhasil.
+  // Kunci 1 + model 1, lalu kunci 2 + model 2 (kalau ada), lalu kunci 1 +
+  // model 3 (kalau ada). Hanya lanjut ke pasangan berikutnya kalau yang
+  // sekarang ditolak atau layanannya gagal (401, 403, 429, 500, 502, 503).
+  const attempts = [{ key: key1, model }];
+  if (key2) attempts.push({ key: key2, model: model2 });
+  if (model3) attempts.push({ key: key1, model: model3 });
 
-  // Kalau kunci pertama ditolak atau layanannya gagal, coba sekali lagi
-  // dengan kunci kedua dan model keduanya.
-  if (!upstream.ok && key2 && [401, 403, 429, 500, 502, 503].includes(upstream.status)) {
+  let upstream = null;
+  for (const attempt of attempts) {
+    if (controller.signal.aborted) return;
     try {
-      const retry = await callAi({ baseUrl, model: model2, key: key2, messages, signal: controller.signal });
-      if (retry.ok) upstream = retry;
+      const res = await callAi({ baseUrl, model: attempt.model, key: attempt.key, messages, signal: controller.signal });
+      if (res.ok) {
+        upstream = res;
+        break;
+      }
+      if (![401, 403, 429, 500, 502, 503].includes(res.status)) break;
     } catch (e) {
       if (controller.signal.aborted) return;
+      // Gagal tersambung; coba pasangan berikutnya.
     }
   }
 
-  if (!upstream.ok || !upstream.body) {
+  if (!upstream || !upstream.ok || !upstream.body) {
     return res.status(502).json({ error: "upstream_error" });
   }
 
