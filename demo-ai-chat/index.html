@@ -1,0 +1,590 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%232563eb'/%3E%3Ctext x='32' y='44' font-family='Arial,sans-serif' font-size='36' font-weight='700' fill='%23fff' text-anchor='middle'%3ER%3C/text%3E%3C/svg%3E" />
+<meta property="og:type" content="website" />
+<meta property="og:title" content="AI Chat Assistant — Demo" />
+<meta property="og:description" content="Chat AI yang bisa langsung dicoba di browser untuk membantu tugas sekolah dan kuliah." />
+<title>AI Chat Assistant — Demo</title>
+<meta name="description" content="Chat AI yang bisa langsung dicoba di browser untuk membantu tugas sekolah dan kuliah." />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+<script>if(window.matchMedia("(prefers-color-scheme: dark)").matches)document.documentElement.setAttribute("data-theme","dark");</script>
+<style>
+  :root{
+    color-scheme:light;
+    --blue:#2563eb; --blue-dark:#1d4ed8; --blue-soft:#dbeafe;
+    --ink:#0f172a; --muted:#5b6b82; --bg:#ffffff; --bg-soft:#f6f9fd;
+    --card:#ffffff; --line:#e5ecf5; --nav-bg:rgba(255,255,255,.88);
+    --shadow:0 18px 45px rgba(15,35,80,.10);
+    --radius:20px;
+  }
+  [data-theme="dark"]{
+    color-scheme:dark;
+    --ink:#eef3fb; --muted:#a7b4c8; --bg:#0a101f; --bg-soft:#0d1528;
+    --card:#101a30; --line:#1e2c47; --nav-bg:rgba(10,16,31,.88);
+    --blue-soft:#16294f; --shadow:0 18px 45px rgba(0,0,0,.45);
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0; font-family:"Poppins",system-ui,-apple-system,"Segoe UI",sans-serif;
+    background:var(--bg); color:var(--ink); line-height:1.65;
+    padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
+    transition:background .3s ease,color .3s ease;
+    display:flex; flex-direction:column; min-height:100dvh;
+  }
+  a{color:inherit;text-decoration:none}
+  :focus-visible{outline:3px solid var(--blue);outline-offset:3px;border-radius:6px}
+  .wrap{max-width:860px;margin:0 auto;padding:0 20px;width:100%}
+
+  /* ---------- Top bar ---------- */
+  header{
+    position:sticky;top:0;z-index:50;background:var(--nav-bg);
+    backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+    border-bottom:1px solid var(--line);
+  }
+  .nav{display:flex;align-items:center;justify-content:space-between;height:64px;gap:16px}
+  .brand{font-weight:700;font-size:1.2rem;color:var(--blue);letter-spacing:-.01em;white-space:nowrap}
+  .brand span{color:var(--ink)}
+  .back-link{font-size:.92rem;font-weight:600;color:var(--muted);display:inline-flex;align-items:center;gap:6px;padding:8px 2px}
+  .back-link:hover{color:var(--blue)}
+
+  /* ---------- Hero ---------- */
+  .hero{
+    background:linear-gradient(135deg,#2563eb,#1e40af 70%);
+    color:#fff; border-radius:0 0 30px 30px; overflow:hidden;
+  }
+  .hero-inner{padding:34px 20px 30px}
+  .demo-tag{
+    display:inline-flex;align-items:center;gap:7px;
+    background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.35);
+    padding:6px 12px;border-radius:999px;font-size:.78rem;font-weight:700;letter-spacing:.04em;
+  }
+  .demo-tag i{width:8px;height:8px;border-radius:50%;background:#34d399;display:block;animation:pulse 1.6s infinite}
+  @keyframes pulse{0%,100%{opacity:1}50%{opacity:.35}}
+  h1{font-size:clamp(1.7rem,5vw,2.4rem);line-height:1.15;margin:14px 0 8px;font-weight:800;letter-spacing:-.02em}
+  .hero p.lead{margin:0;font-size:.98rem;line-height:1.65;color:rgba(255,255,255,.92);max-width:36rem}
+
+  /* ---------- Chat ---------- */
+  main{flex:1;display:flex;flex-direction:column}
+  .chat-card{
+    background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+    box-shadow:var(--shadow);margin:22px auto 26px;flex:1;
+    display:flex;flex-direction:column;overflow:hidden;min-height:480px;
+  }
+  .chat-head{
+    display:flex;align-items:center;justify-content:space-between;gap:12px;
+    padding:14px 18px;border-bottom:1px solid var(--line);
+  }
+  .chat-head b{font-size:1rem}
+  .chat-head .status{font-size:.82rem;color:var(--muted);display:flex;align-items:center;gap:7px}
+  .chat-head .status i{width:8px;height:8px;border-radius:50%;background:#22c55e;display:block}
+  .btn-new{
+    border:1.5px solid var(--line);background:var(--bg-soft);color:var(--ink);
+    border-radius:11px;padding:9px 14px;font-weight:700;font-size:.86rem;cursor:pointer;min-height:40px;
+  }
+  .btn-new:hover{border-color:var(--blue);color:var(--blue)}
+
+  .messages{
+    flex:1;overflow-y:auto;padding:20px 18px;display:flex;flex-direction:column;gap:16px;
+    max-height:62dvh;scroll-behavior:smooth;
+  }
+  .msg{max-width:88%;padding:12px 15px;border-radius:16px;line-height:1.65;font-size:.96rem;overflow-wrap:anywhere}
+  .msg.user{align-self:flex-end;background:var(--blue);color:#fff;border-bottom-right-radius:5px}
+  .msg.ai{align-self:flex-start;background:var(--bg-soft);border:1px solid var(--line);border-bottom-left-radius:5px}
+  .msg .meta{font-size:.74rem;font-weight:700;color:var(--muted);margin-bottom:4px}
+  .msg.user .meta{color:rgba(255,255,255,.75)}
+  .msg p{margin:0 0 10px}
+  .msg p:last-child{margin-bottom:0}
+  .msg h1,.msg h2,.msg h3{margin:14px 0 8px;font-size:1.05rem;line-height:1.35}
+  .msg h1:first-child,.msg h2:first-child,.msg h3:first-child{margin-top:2px}
+  .msg ul,.msg ol{margin:0 0 10px;padding-left:22px}
+  .msg li{margin-bottom:4px}
+  .msg blockquote{margin:0 0 10px;padding:8px 14px;border-left:3px solid var(--blue);background:var(--blue-soft);border-radius:0 10px 10px 0}
+  .msg a{color:var(--blue);text-decoration:underline}
+  .msg code{
+    font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;font-size:.86em;
+    background:rgba(37,99,235,.12);padding:2px 6px;border-radius:6px;
+  }
+  .msg.user code{background:rgba(255,255,255,.22)}
+  .msg pre{
+    margin:10px 0;padding:0;background:#0d1526;border-radius:12px;overflow:hidden;
+  }
+  .msg pre .code-head{
+    display:flex;align-items:center;justify-content:space-between;gap:10px;
+    padding:8px 12px;background:rgba(255,255,255,.06);border-bottom:1px solid rgba(255,255,255,.12);
+  }
+  .msg pre .code-head span{font-size:.72rem;font-weight:700;color:#93c5fd;letter-spacing:.03em}
+  .msg pre .code-copy{
+    border:1px solid rgba(255,255,255,.25);background:transparent;color:#dbeafe;
+    border-radius:8px;padding:4px 10px;font-size:.74rem;font-weight:700;cursor:pointer;min-height:30px;
+  }
+  .msg pre code{
+    display:block;background:transparent;color:#e2e8f0;padding:13px 14px;
+    font-size:.85rem;line-height:1.6;overflow-x:auto;border-radius:0;
+  }
+  .msg .math{
+    font-family:Georgia,"Times New Roman",serif;font-style:italic;
+    background:rgba(37,99,235,.10);padding:1px 7px;border-radius:6px;white-space:nowrap;
+  }
+  .msg .math-block{
+    font-family:Georgia,"Times New Roman",serif;font-style:italic;
+    background:rgba(37,99,235,.10);border-radius:10px;padding:12px 14px;margin:10px 0;
+    text-align:center;overflow-x:auto;
+  }
+  .msg .copy-row{margin-top:10px;display:flex;justify-content:flex-end}
+  .copy-btn{
+    border:1px solid var(--line);background:var(--card);color:var(--muted);
+    border-radius:999px;padding:5px 12px;font-size:.78rem;font-weight:700;cursor:pointer;min-height:32px;
+  }
+  .copy-btn:hover{border-color:var(--blue);color:var(--blue)}
+  .typing{display:inline-flex;gap:5px;align-items:center;padding:6px 2px}
+  .typing i{width:8px;height:8px;border-radius:50%;background:var(--muted);animation:blink 1.2s infinite}
+  .typing i:nth-child(2){animation-delay:.2s}
+  .typing i:nth-child(3){animation-delay:.4s}
+  @keyframes blink{0%,100%{opacity:.3}50%{opacity:1}}
+
+  .examples{padding:0 18px 16px;display:flex;flex-wrap:wrap;gap:9px}
+  .examples .ex-label{width:100%;font-size:.82rem;font-weight:700;color:var(--muted)}
+  .ex-btn{
+    border:1.5px solid var(--blue);color:var(--blue);background:var(--card);
+    border-radius:999px;padding:8px 14px;font-weight:600;font-size:.86rem;cursor:pointer;min-height:40px;text-align:left;
+  }
+  .ex-btn:hover{background:var(--blue-soft)}
+
+  .composer{
+    border-top:1px solid var(--line);padding:14px 16px calc(14px + env(safe-area-inset-bottom,0px));
+    background:var(--card);
+  }
+  .composer-row{display:flex;gap:10px;align-items:flex-end}
+  .composer textarea{
+    flex:1;resize:none;border:1.5px solid var(--line);border-radius:14px;
+    background:var(--bg-soft);color:var(--ink);padding:13px 15px;font:inherit;font-size:.97rem;
+    line-height:1.5;min-height:52px;max-height:150px;
+  }
+  .composer textarea:focus{outline:none;border-color:var(--blue);background:var(--card)}
+  .btn-send{
+    flex:none;border:none;border-radius:14px;background:var(--blue);color:#fff;
+    font-weight:700;font-size:.96rem;padding:0 20px;min-height:52px;cursor:pointer;
+    transition:transform .15s ease,background .15s ease;
+  }
+  .btn-send:hover{background:var(--blue-dark)}
+  .btn-send:disabled{background:var(--muted);cursor:default}
+  .btn-send:active{transform:scale(.97)}
+  .composer .hint{margin:9px 2px 0;font-size:.8rem;color:var(--muted);text-align:center}
+
+  footer{padding:0 0 34px;text-align:center;color:var(--muted);font-size:.86rem}
+
+  @media (max-width:640px){
+    .wrap{padding:0 14px}
+    .hero-inner{padding:28px 14px 24px}
+    .chat-card{margin:16px auto 20px;min-height:440px}
+    .messages{max-height:58dvh;padding:16px 12px}
+    .msg{max-width:94%;font-size:.93rem}
+    .btn-send{padding:0 15px}
+  }
+  @media (prefers-reduced-motion:reduce){
+    html{scroll-behavior:auto}
+    .demo-tag i{animation:none}
+    .typing i{animation:none}
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap nav">
+    <a class="brand" href="https://regynanda.com">Regy <span>Nanda</span></a>
+    <a class="back-link" href="https://regynanda.com#project">&larr; Kembali ke Portofolio</a>
+  </div>
+</header>
+
+<section class="hero">
+  <div class="wrap hero-inner">
+    <span class="demo-tag"><i></i> LIVE DEMO</span>
+    <h1>AI Chat Assistant</h1>
+    <p class="lead">Tanya apa saja dan coba langsung di browser. AI ini membantu menjelaskan materi, menyusun kerangka makalah, sampai membantu menulis surat untuk tugas sekolah dan kuliah.</p>
+  </div>
+</section>
+
+<main>
+  <div class="wrap" style="display:flex;flex-direction:column;flex:1">
+    <div class="chat-card">
+      <div class="chat-head">
+        <div>
+          <b>Chat AI</b>
+          <div class="status"><i></i> Siap menjawab</div>
+        </div>
+        <button class="btn-new" id="newChat" type="button">+ Percakapan Baru</button>
+      </div>
+
+      <div class="messages" id="messages" aria-live="polite"></div>
+
+      <div class="examples" id="examples">
+        <span class="ex-label">Coba tanyakan:</span>
+        <button class="ex-btn" type="button">Jelaskan fotosintesis dengan sederhana</button>
+        <button class="ex-btn" type="button">Buatkan kerangka makalah tentang sampah plastik</button>
+        <button class="ex-btn" type="button">Apa beda RAM dan ROM?</button>
+        <button class="ex-btn" type="button">Bantu buat surat izin sekolah</button>
+      </div>
+
+      <div class="composer">
+        <div class="composer-row">
+          <textarea id="input" rows="1" placeholder="Tulis pertanyaanmu di sini..." aria-label="Tulis pertanyaanmu"></textarea>
+          <button class="btn-send" id="send" type="button">Kirim</button>
+        </div>
+        <p class="hint">Maksimal 10 pesan per menit. Riwayat percakapan hanya tersimpan selama halaman ini dibuka.</p>
+      </div>
+    </div>
+  </div>
+</main>
+
+<footer>
+  <div class="wrap">AI Chat Assistant &mdash; demo portofolio Regy Nanda Wiryawan</div>
+</footer>
+
+<script>
+(function(){
+  "use strict";
+  var ERROR_TEXT = "Maaf, lagi gangguan, coba lagi sebentar ya.";
+  var RATE_TEXT = "Kamu sudah mengirim 10 pesan dalam satu menit. Tunggu sebentar ya.";
+  var MAX_PER_MINUTE = 10;
+
+  var messagesEl = document.getElementById("messages");
+  var inputEl = document.getElementById("input");
+  var sendBtn = document.getElementById("send");
+  var newBtn = document.getElementById("newChat");
+  var examplesEl = document.getElementById("examples");
+
+  var history = [];      // {role, content} — diingat selama halaman dibuka
+  var sendTimes = [];    // waktu kirim (ms) untuk batas 10 pesan per menit
+  var streaming = false;
+
+  /* ---------- Markdown sederhana (tanpa pustaka luar) ---------- */
+  function esc(s){
+    return s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+  }
+
+  function renderInline(text){
+    var out = esc(text);
+    // kode sebaris
+    out = out.replace(/`([^`\n]+)`/g, function(m, code){
+      return "<code>" + code + "</code>";
+    });
+    // rumus sebaris $...$
+    out = out.replace(/\$([^$\n]+)\$/g, function(m, math){
+      return '<span class="math">' + math + "</span>";
+    });
+    // tautan [teks](url)
+    out = out.replace(/\[([^\]]+)\]\((https?:[^)\s]+)\)/g, '<a href="$2" target="_blank" rel="noopener">$1</a>');
+    // tebal lalu miring
+    out = out.replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>");
+    out = out.replace(/(^|[^*])\*([^*\n]+)\*/g, "$1<em>$2</em>");
+    return out;
+  }
+
+  function renderMarkdown(src){
+    var lines = src.replace(/\r\n/g, "\n").split("\n");
+    var html = "";
+    var i = 0, inCode = false, codeLang = "", codeBuf = [];
+    var listType = null;
+
+    function closeList(){
+      if (listType){ html += "</" + listType + ">"; listType = null; }
+    }
+
+    while (i < lines.length){
+      var line = lines[i];
+
+      // Blok kode ```...```
+      var fence = line.match(/^```(\w*)\s*$/);
+      if (fence && !inCode){
+        closeList();
+        inCode = true; codeLang = fence[1] || "kode"; codeBuf = [];
+        i++; continue;
+      }
+      if (inCode){
+        if (/^```\s*$/.test(line)){
+          var code = esc(codeBuf.join("\n"));
+          html += '<pre><div class="code-head"><span>' + esc(codeLang) + '</span>' +
+            '<button class="code-copy" type="button" data-code="' + esc(codeBuf.join("\n")).replace(/"/g, "&quot;") + '">Salin</button></div>' +
+            "<code>" + code + "</code></pre>";
+          inCode = false; codeBuf = [];
+        } else {
+          codeBuf.push(line);
+        }
+        i++; continue;
+      }
+
+      // Rumus blok $$...$$
+      var mathBlock = line.match(/^\$\$\s*(.+?)\s*\$\$\s*$/);
+      if (mathBlock){
+        closeList();
+        html += '<div class="math-block">' + esc(mathBlock[1]) + "</div>";
+        i++; continue;
+      }
+
+      // Judul
+      var h = line.match(/^(#{1,3})\s+(.+)$/);
+      if (h){
+        closeList();
+        var tag = "h" + h[1].length;
+        html += "<" + tag + ">" + renderInline(h[2]) + "</" + tag + ">";
+        i++; continue;
+      }
+
+      // Daftar
+      var ul = line.match(/^\s*[-*]\s+(.+)$/);
+      var ol = line.match(/^\s*\d+[.)]\s+(.+)$/);
+      if (ul || ol){
+        var type = ul ? "ul" : "ol";
+        if (listType !== type){ closeList(); html += "<" + type + ">"; listType = type; }
+        html += "<li>" + renderInline(ul ? ul[1] : ol[1]) + "</li>";
+        i++; continue;
+      }
+      closeList();
+
+      // Kutipan
+      var q = line.match(/^>\s?(.*)$/);
+      if (q){
+        html += "<blockquote>" + renderInline(q[1]) + "</blockquote>";
+        i++; continue;
+      }
+
+      // Baris kosong
+      if (/^\s*$/.test(line)){ i++; continue; }
+
+      // Paragraf (gabungkan baris lanjutan)
+      var para = [line];
+      i++;
+      while (i < lines.length && !/^\s*$/.test(lines[i]) && !/^```/.test(lines[i])
+        && !/^(#{1,3})\s/.test(lines[i]) && !/^\s*[-*]\s/.test(lines[i])
+        && !/^\s*\d+[.)]\s/.test(lines[i]) && !/^>\s?/.test(lines[i])
+        && !/^\$\$/.test(lines[i])){
+        para.push(lines[i]); i++;
+      }
+      html += "<p>" + para.map(renderInline).join("<br>") + "</p>";
+    }
+
+    // Pagar kode yang belum ditutup (saat jawaban masih mengalir)
+    if (inCode){
+      html += '<pre><div class="code-head"><span>' + esc(codeLang) + '</span></div>' +
+        "<code>" + esc(codeBuf.join("\n")) + "</code></pre>";
+    }
+    return html;
+  }
+
+  /* ---------- Gelembung pesan ---------- */
+  function scrollBottom(){
+    messagesEl.scrollTop = messagesEl.scrollHeight;
+  }
+
+  function addUserBubble(text){
+    var div = document.createElement("div");
+    div.className = "msg user";
+    div.innerHTML = '<div class="meta">Kamu</div>' + "<p>" + esc(text) + "</p>";
+    messagesEl.appendChild(div);
+    scrollBottom();
+    return div;
+  }
+
+  function addAiBubble(){
+    var div = document.createElement("div");
+    div.className = "msg ai";
+    div.innerHTML = '<div class="meta">AI</div><div class="ai-body"><span class="typing"><i></i><i></i><i></i></span></div>';
+    messagesEl.appendChild(div);
+    scrollBottom();
+    return div;
+  }
+
+  function setAiContent(bubble, rawText, done){
+    var body = bubble.querySelector(".ai-body");
+    if (!rawText){
+      body.innerHTML = '<span class="typing"><i></i><i></i><i></i></span>';
+      return;
+    }
+    body.innerHTML = renderMarkdown(rawText);
+    if (done){
+      var row = document.createElement("div");
+      row.className = "copy-row";
+      var btn = document.createElement("button");
+      btn.className = "copy-btn";
+      btn.type = "button";
+      btn.textContent = "Salin jawaban";
+      btn.addEventListener("click", function(){
+        copyText(rawText, btn);
+      });
+      row.appendChild(btn);
+      body.appendChild(row);
+    }
+    scrollBottom();
+  }
+
+  function copyText(text, btn){
+    function done(){
+      if (!btn) return;
+      var old = btn.textContent;
+      btn.textContent = "Disalin ✓";
+      setTimeout(function(){ btn.textContent = old; }, 1600);
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(text).then(done, function(){ fallbackCopy(text); done(); });
+    } else {
+      fallbackCopy(text); done();
+    }
+  }
+  function fallbackCopy(text){
+    var ta = document.createElement("textarea");
+    ta.value = text;
+    ta.style.position = "fixed"; ta.style.opacity = "0";
+    document.body.appendChild(ta);
+    ta.select();
+    try { document.execCommand("copy"); } catch (e) {}
+    document.body.removeChild(ta);
+  }
+
+  // Salin untuk blok kode (event delegation)
+  messagesEl.addEventListener("click", function(ev){
+    var btn = ev.target.closest ? ev.target.closest(".code-copy") : null;
+    if (!btn) return;
+    copyText(btn.getAttribute("data-code") || "", btn);
+  });
+
+  /* ---------- Batas 10 pesan per menit (sisi halaman) ---------- */
+  function overLimit(){
+    var now = Date.now();
+    sendTimes = sendTimes.filter(function(t){ return now - t < 60000; });
+    return sendTimes.length >= MAX_PER_MINUTE;
+  }
+
+  /* ---------- Kirim pesan ---------- */
+  function setBusy(busy){
+    streaming = busy;
+    sendBtn.disabled = busy;
+    inputEl.disabled = busy;
+  }
+
+  async function sendMessage(text){
+    var question = (text === undefined ? inputEl.value : text).trim();
+    if (!question || streaming) return;
+    if (overLimit()){
+      addUserBubble(question);
+      var limitBubble = addAiBubble();
+      setAiContent(limitBubble, RATE_TEXT, true);
+      inputEl.value = "";
+      return;
+    }
+
+    sendTimes.push(Date.now());
+    addUserBubble(question);
+    history.push({ role: "user", content: question });
+    inputEl.value = "";
+    autoResize();
+    examplesEl.style.display = "none";
+
+    var bubble = addAiBubble();
+    setBusy(true);
+    var raw = "";
+
+    try {
+      var res = await fetch("/api/chat", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ messages: history }),
+      });
+      if (!res.ok){
+        throw new Error(res.status === 429 ? "rate" : "http_" + res.status);
+      }
+      var reader = res.body.getReader();
+      var decoder = new TextDecoder();
+      var buf = "";
+      while (true){
+        var step = await reader.read();
+        if (step.done) break;
+        buf += decoder.decode(step.value, { stream: true });
+        var lines = buf.split("\n");
+        buf = lines.pop();
+        for (var k = 0; k < lines.length; k++){
+          var line = lines[k].trim();
+          if (line.indexOf("data:") !== 0) continue;
+          var data = line.slice(5).trim();
+          if (!data || data === "[DONE]") continue;
+          try {
+            var obj = JSON.parse(data);
+            var delta = obj && obj.choices && obj.choices[0] && obj.choices[0].delta;
+            if (delta && delta.content){
+              raw += delta.content;
+              setAiContent(bubble, raw, false);
+            }
+          } catch (e) { /* abaikan potongan yang belum lengkap */ }
+        }
+      }
+      if (!raw){
+        setAiContent(bubble, ERROR_TEXT, true);
+      } else {
+        history.push({ role: "assistant", content: raw });
+        setAiContent(bubble, raw, true);
+      }
+    } catch (e) {
+      if (e && e.message === "rate"){
+        setAiContent(bubble, RATE_TEXT, true);
+      } else {
+        setAiContent(bubble, ERROR_TEXT, true);
+      }
+    } finally {
+      setBusy(false);
+      inputEl.focus();
+    }
+  }
+
+  /* ---------- Percakapan baru ---------- */
+  function newConversation(){
+    if (streaming) return;
+    history = [];
+    sendTimes = [];
+    messagesEl.innerHTML = "";
+    examplesEl.style.display = "";
+    showWelcome();
+    inputEl.focus();
+  }
+
+  function showWelcome(){
+    var div = document.createElement("div");
+    div.className = "msg ai";
+    div.innerHTML = '<div class="meta">AI</div>' +
+      "<p>Halo! Saya bisa membantu menjelaskan materi, menyusun kerangka makalah, dan membantu menulis surat. Silakan tulis pertanyaanmu di bawah, atau klik salah satu contoh di atas.</p>";
+    messagesEl.appendChild(div);
+    scrollBottom();
+  }
+
+  /* ---------- Event ---------- */
+  function autoResize(){
+    inputEl.style.height = "auto";
+    inputEl.style.height = Math.min(inputEl.scrollHeight, 150) + "px";
+  }
+  inputEl.addEventListener("input", autoResize);
+  inputEl.addEventListener("keydown", function(ev){
+    if (ev.key === "Enter" && !ev.shiftKey){
+      ev.preventDefault();
+      sendMessage();
+    }
+  });
+  sendBtn.addEventListener("click", function(){ sendMessage(); });
+  newBtn.addEventListener("click", newConversation);
+  examplesEl.addEventListener("click", function(ev){
+    var btn = ev.target.closest ? ev.target.closest(".ex-btn") : null;
+    if (!btn || streaming) return;
+    sendMessage(btn.textContent);
+  });
+
+  showWelcome();
+  autoResize();
+})();
+</script>
+</body>
+</html>
