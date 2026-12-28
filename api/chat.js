@@ -5,9 +5,11 @@
 //   layanan AI lewat alamat dan model yang dibaca dari Environment Variable.
 // - Kunci, alamat, dan model TIDAK ditulis di dalam kode ini. Semuanya dibaca
 //   dari Environment Variable Vercel:
-//     AI_KEY_1, AI_BASE_URL, AI_MODEL, AI_KEY_2
+//     AI_KEY_1, AI_BASE_URL, AI_MODEL, AI_KEY_2, AI_MODEL_2
 // - Kalau permintaan dengan kunci pertama gagal (misalnya kuota habis),
-//   dicoba sekali lagi dengan kunci kedua pada alamat dan model yang sama.
+//   dicoba sekali lagi dengan kunci kedua dan model keduanya
+//   (AI_KEY_2 + AI_MODEL_2). Kalau AI_MODEL_2 tidak diisi, kunci kedua
+//   memakai model yang sama dengan kunci pertama.
 // - Jawaban dialirkan kembali ke halaman demo kata demi kata (streaming).
 // - Dibatasi 10 pesan per menit per pengunjung (per alamat IP).
 
@@ -113,6 +115,7 @@ module.exports = async (req, res) => {
   const model = (process.env.AI_MODEL || "").trim();
   const key1 = (process.env.AI_KEY_1 || "").trim();
   const key2 = (process.env.AI_KEY_2 || "").trim();
+  const model2 = (process.env.AI_MODEL_2 || "").trim() || model;
   if (!baseUrl || !model || !key1) {
     return res.status(503).json({ error: "not_configured" });
   }
@@ -145,10 +148,10 @@ module.exports = async (req, res) => {
   }
 
   // Kalau kunci pertama ditolak atau layanannya gagal, coba sekali lagi
-  // dengan kunci kedua pada alamat dan model yang sama.
+  // dengan kunci kedua dan model keduanya.
   if (!upstream.ok && key2 && [401, 403, 429, 500, 502, 503].includes(upstream.status)) {
     try {
-      const retry = await callAi({ baseUrl, model, key: key2, messages, signal: controller.signal });
+      const retry = await callAi({ baseUrl, model: model2, key: key2, messages, signal: controller.signal });
       if (retry.ok) upstream = retry;
     } catch (e) {
       if (controller.signal.aborted) return;
