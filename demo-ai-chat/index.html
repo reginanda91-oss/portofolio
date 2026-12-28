@@ -1,0 +1,577 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%232563eb'/%3E%3Ctext x='32' y='44' font-family='Arial,sans-serif' font-size='36' font-weight='700' fill='%23fff' text-anchor='middle'%3ER%3C/text%3E%3C/svg%3E" />
+<meta property="og:type" content="website" />
+<meta property="og:title" content="AI Chat Assistant — Demo" />
+<meta property="og:description" content="Chat AI yang bisa langsung dicoba di browser untuk membantu tugas sekolah dan kuliah." />
+<title>AI Chat Assistant — Demo</title>
+<meta name="description" content="Chat AI yang bisa langsung dicoba di browser untuk membantu tugas sekolah dan kuliah." />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+<script>if(window.matchMedia("(prefers-color-scheme: dark)").matches)document.documentElement.setAttribute("data-theme","dark");</script>
+<style>
+  :root{
+    color-scheme:light;
+    --blue:#2563eb; --blue-dark:#1d4ed8; --blue-soft:#dbeafe;
+    --ink:#0f172a; --muted:#5b6b82; --bg:#ffffff; --bg-soft:#f6f9fd;
+    --card:#ffffff; --line:#e5ecf5; --nav-bg:rgba(255,255,255,.88);
+    --shadow:0 18px 45px rgba(15,35,80,.10);
+    --radius:20px;
+  }
+  [data-theme="dark"]{
+    color-scheme:dark;
+    --ink:#eef3fb; --muted:#a7b4c8; --bg:#0a101f; --bg-soft:#0d1528;
+    --card:#101a30; --line:#1e2c47; --nav-bg:rgba(10,16,31,.88);
+    --blue-soft:#16294f; --shadow:0 18px 45px rgba(0,0,0,.45);
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  html,body{height:100%}
+  body{
+    margin:0; font-family:"Poppins",system-ui,-apple-system,"Segoe UI",sans-serif;
+    background:var(--bg); color:var(--ink); line-height:1.65;
+    padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
+    transition:background .3s ease,color .3s ease;
+    display:flex; flex-direction:column; height:100vh; height:100dvh; overflow:hidden;
+  }
+  a{color:inherit;text-decoration:none}
+  :focus-visible{outline:3px solid var(--blue);outline-offset:3px;border-radius:6px}
+
+  /* ---------- Top bar ---------- */
+  header{
+    flex:none;background:var(--bg);
+    border-bottom:1px solid var(--line);z-index:50;
+  }
+  .topbar{
+    max-width:768px;width:100%;margin:0 auto;padding:0 16px;height:56px;
+    display:flex;align-items:center;gap:12px;
+  }
+  .back-link{font-size:.92rem;font-weight:600;color:var(--muted);white-space:nowrap;padding:8px 2px}
+  .back-link:hover{color:var(--blue)}
+  .top-title{flex:1;min-width:0;text-align:center;font-weight:700;font-size:1rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .btn-new{
+    flex:none;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);
+    border-radius:999px;padding:7px 14px;font-weight:700;font-size:.85rem;cursor:pointer;min-height:36px;white-space:nowrap;
+  }
+  .btn-new:hover{border-color:var(--blue);color:var(--blue)}
+
+  /* ---------- Chat ---------- */
+  main{flex:1;min-height:0;display:flex;flex-direction:column;align-items:center}
+  .chat{
+    width:100%;max-width:768px;flex:1;min-height:0;
+    display:flex;flex-direction:column;padding:0 16px;
+  }
+
+  .messages{
+    flex:1;min-height:0;overflow-y:auto;padding:24px 0 16px;display:flex;flex-direction:column;gap:28px;
+    scroll-behavior:smooth;
+  }
+  .empty{margin:auto;text-align:center;padding:24px 8px}
+  .empty h1{font-size:clamp(1.5rem,5vw,1.9rem);line-height:1.25;margin:0;font-weight:700;letter-spacing:-.02em}
+  .empty p{margin:12px auto 0;font-size:.98rem;line-height:1.65;color:var(--muted);max-width:26rem}
+  .msg{font-size:1rem;line-height:1.7;overflow-wrap:anywhere;min-width:0}
+  .msg.user{align-self:flex-end;background:var(--blue-soft);color:var(--ink);border-radius:20px;padding:10px 16px;max-width:85%}
+  .msg.ai{align-self:stretch;background:transparent;border:none;padding:0}
+  .msg p{margin:0 0 10px}
+  .msg p:last-child{margin-bottom:0}
+  .msg h1,.msg h2,.msg h3,.msg h4,.msg h5,.msg h6{margin:14px 0 8px;font-size:1.05rem;line-height:1.35}
+  .msg h1:first-child,.msg h2:first-child,.msg h3:first-child,.msg h4:first-child,.msg h5:first-child,.msg h6:first-child{margin-top:2px}
+  .msg hr{border:none;border-top:1px solid var(--line);margin:14px 0}
+  .msg ul,.msg ol{margin:0 0 10px;padding-left:22px}
+  .msg li{margin-bottom:4px}
+  .msg blockquote{margin:0 0 10px;padding:8px 14px;border-left:3px solid var(--blue);background:var(--blue-soft);border-radius:0 10px 10px 0}
+  .msg a{color:var(--blue);text-decoration:underline}
+  .msg code{
+    font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;font-size:.86em;
+    background:rgba(37,99,235,.12);padding:2px 6px;border-radius:6px;
+  }
+  .msg pre{
+    margin:10px 0;padding:0;background:#0d1526;border-radius:12px;overflow:hidden;
+  }
+  .msg pre .code-head{
+    display:flex;align-items:center;justify-content:space-between;gap:10px;
+    padding:8px 12px;background:rgba(255,255,255,.06);border-bottom:1px solid rgba(255,255,255,.12);
+  }
+  .msg pre .code-head span{font-size:.72rem;font-weight:700;color:#93c5fd;letter-spacing:.03em}
+  .msg pre .code-copy{
+    border:1px solid rgba(255,255,255,.25);background:transparent;color:#dbeafe;
+    border-radius:8px;padding:4px 10px;font-size:.74rem;font-weight:700;cursor:pointer;min-height:30px;
+  }
+  .msg pre code{
+    display:block;background:transparent;color:#e2e8f0;padding:13px 14px;
+    font-size:.85rem;line-height:1.6;overflow-x:auto;border-radius:0;
+  }
+  .msg .math{
+    font-family:Georgia,"Times New Roman",serif;font-style:italic;
+    background:rgba(37,99,235,.10);padding:1px 7px;border-radius:6px;white-space:nowrap;
+  }
+  .msg .math-block{
+    font-family:Georgia,"Times New Roman",serif;font-style:italic;
+    background:rgba(37,99,235,.10);border-radius:10px;padding:12px 14px;margin:10px 0;
+    text-align:center;overflow-x:auto;
+  }
+  .msg .table-wrap{margin:10px 0;overflow-x:auto;border:1px solid var(--line);border-radius:12px}
+  .msg table{border-collapse:collapse;width:100%;font-size:.9rem}
+  .msg th,.msg td{padding:9px 12px;text-align:left;border-bottom:1px solid var(--line);vertical-align:top}
+  .msg th:first-child,.msg td:first-child{white-space:nowrap}
+  .msg th{background:var(--blue-soft);font-weight:700}
+  .msg tr:last-child td{border-bottom:none}
+  .msg .copy-row{margin-top:10px;display:flex;justify-content:flex-end}
+  .copy-btn{
+    border:1px solid var(--line);background:var(--card);color:var(--muted);
+    border-radius:999px;padding:5px 12px;font-size:.78rem;font-weight:700;cursor:pointer;min-height:32px;
+  }
+  .copy-btn:hover{border-color:var(--blue);color:var(--blue)}
+  .typing{display:inline-flex;gap:5px;align-items:center;padding:6px 2px}
+  .typing i{width:8px;height:8px;border-radius:50%;background:var(--muted);animation:blink 1.2s infinite}
+  .typing i:nth-child(2){animation-delay:.2s}
+  .typing i:nth-child(3){animation-delay:.4s}
+  @keyframes blink{0%,100%{opacity:.3}50%{opacity:1}}
+
+  .composer{
+    flex:none;padding:12px 0 calc(16px + env(safe-area-inset-bottom,0px));
+    background:var(--bg);
+  }
+  .composer-row{
+    display:flex;gap:10px;align-items:flex-end;
+    background:var(--card);border:1px solid var(--line);border-radius:26px;
+    padding:8px 8px 8px 18px;box-shadow:var(--shadow);
+  }
+  .composer-row:focus-within{border-color:var(--blue)}
+  .composer textarea{
+    flex:1;min-width:0;resize:none;border:none;outline:none;
+    background:transparent;color:var(--ink);font:inherit;font-size:1rem;
+    line-height:1.5;padding:10px 0;min-height:24px;max-height:150px;
+  }
+  .btn-send{
+    flex:none;width:40px;height:40px;border-radius:50%;border:none;
+    background:var(--blue);color:#fff;
+    font-size:1.2rem;font-weight:700;line-height:1;cursor:pointer;
+    display:flex;align-items:center;justify-content:center;
+    transition:background .15s ease,transform .15s ease;
+  }
+  .btn-send:hover{background:var(--blue-dark)}
+  .btn-send:disabled{background:var(--muted);cursor:default}
+  .btn-send:active{transform:scale(.95)}
+  .composer .hint{margin:10px 2px 0;font-size:.78rem;color:var(--muted);text-align:center}
+
+  @media (max-width:640px){
+    .topbar{padding:0 12px}
+    .chat{padding:0 12px}
+    .messages{padding:20px 0 12px;gap:22px}
+    .empty h1{font-size:1.45rem}
+    .msg.user{max-width:88%}
+    .composer{padding:10px 0 calc(14px + env(safe-area-inset-bottom,0px))}
+  }
+  @media (prefers-reduced-motion:reduce){
+    html{scroll-behavior:auto}
+    .demo-tag i{animation:none}
+    .typing i{animation:none}
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="topbar">
+    <a class="back-link" href="https://regynanda.com#project">&larr; Portofolio</a>
+    <span class="top-title">AI Chat Assistant</span>
+    <button class="btn-new" id="newChat" type="button">+ Baru</button>
+  </div>
+</header>
+
+<main>
+  <div class="chat">
+    <div class="messages" id="messages" aria-live="polite">
+      <div class="empty" id="empty">
+        <h1>Halo, apa kabar?</h1>
+        <p>Ada yang bisa saya bantu? Tanya materi pelajaran, kerangka makalah, atau surat untuk tugas sekolah dan kuliah.</p>
+      </div>
+    </div>
+
+    <div class="composer">
+      <div class="composer-row">
+        <textarea id="input" rows="1" placeholder="Tulis pertanyaanmu di sini..." aria-label="Tulis pertanyaanmu"></textarea>
+        <button class="btn-send" id="send" type="button" aria-label="Kirim">&#8593;</button>
+      </div>
+      <p class="hint">Maksimal 10 pesan per menit. Riwayat percakapan hanya tersimpan selama halaman ini dibuka.</p>
+    </div>
+  </div>
+</main>
+
+<script>
+(function(){
+  "use strict";
+  var ERROR_TEXT = "Maaf, lagi gangguan, coba lagi sebentar ya.";
+  var RATE_TEXT = "Kamu sudah mengirim 10 pesan dalam satu menit. Tunggu sebentar ya.";
+  var MAX_PER_MINUTE = 10;
+
+  var messagesEl = document.getElementById("messages");
+  var inputEl = document.getElementById("input");
+  var sendBtn = document.getElementById("send");
+  var newBtn = document.getElementById("newChat");
+  var emptyEl = document.getElementById("empty");
+
+  var history = [];      // {role, content} — diingat selama halaman dibuka
+  var sendTimes = [];    // waktu kirim (ms) untuk batas 10 pesan per menit
+  var streaming = false;
+
+  /* ---------- Markdown sederhana (tanpa pustaka luar) ---------- */
+  function esc(s){
+    return s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+  }
+
+  function renderInline(text){
+    var out = esc(text);
+    // kode sebaris
+    out = out.replace(/`([^`\n]+)`/g, function(m, code){
+      return "<code>" + code + "</code>";
+    });
+    // rumus sebaris $...$ dan \(...\)
+    out = out.replace(/\$([^$\n]+)\$/g, function(m, math){
+      return '<span class="math">' + math + "</span>";
+    });
+    out = out.replace(/\\\(([^)\n]+)\\\)/g, function(m, math){
+      return '<span class="math">' + math + "</span>";
+    });
+    // tautan [teks](url)
+    out = out.replace(/\[([^\]]+)\]\((https?:[^)\s]+)\)/g, '<a href="$2" target="_blank" rel="noopener">$1</a>');
+    // tebal lalu miring
+    out = out.replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>");
+    out = out.replace(/(^|[^*])\*([^*\n]+)\*/g, "$1<em>$2</em>");
+    return out;
+  }
+
+  function renderMarkdown(src){
+    var lines = src.replace(/\r\n/g, "\n").split("\n");
+    var html = "";
+    var i = 0, inCode = false, codeLang = "", codeBuf = [];
+    var listType = null;
+
+    function closeList(){
+      if (listType){ html += "</" + listType + ">"; listType = null; }
+    }
+
+    while (i < lines.length){
+      var line = lines[i];
+
+      // Blok kode ```...```
+      var fence = line.match(/^```(\w*)\s*$/);
+      if (fence && !inCode){
+        closeList();
+        inCode = true; codeLang = fence[1] || "kode"; codeBuf = [];
+        i++; continue;
+      }
+      if (inCode){
+        if (/^```\s*$/.test(line)){
+          var code = esc(codeBuf.join("\n"));
+          html += '<pre><div class="code-head"><span>' + esc(codeLang) + '</span>' +
+            '<button class="code-copy" type="button" data-code="' + esc(codeBuf.join("\n")).replace(/"/g, "&quot;") + '">Salin</button></div>' +
+            "<code>" + code + "</code></pre>";
+          inCode = false; codeBuf = [];
+        } else {
+          codeBuf.push(line);
+        }
+        i++; continue;
+      }
+
+      // Rumus blok $$...$$ dan \[...\]
+      var mathBlock = line.match(/^\$\$\s*(.+?)\s*\$\$\s*$/)
+        || line.match(/^\\\[\s*(.+?)\s*\\\]\s*$/);
+      if (mathBlock){
+        closeList();
+        html += '<div class="math-block">' + esc(mathBlock[1]) + "</div>";
+        i++; continue;
+      }
+
+      // Garis pemisah --- / *** / ___
+      if (/^(\*\*\*|---|___)\s*$/.test(line)){
+        closeList();
+        html += "<hr>";
+        i++; continue;
+      }
+
+      // Judul
+      var h = line.match(/^(#{1,6})\s+(.+)$/);
+      if (h){
+        closeList();
+        var tag = "h" + Math.min(h[1].length, 6);
+        html += "<" + tag + ">" + renderInline(h[2]) + "</" + tag + ">";
+        i++; continue;
+      }
+
+      // Tabel | kolom | kolom |
+      if (/^\s*\|/.test(line) && i + 1 < lines.length
+        && /^\s*\|[\s:|\-]+\|\s*$/.test(lines[i + 1]) && lines[i + 1].indexOf("-") !== -1){
+        closeList();
+        var headCells = line.split("|").map(function(c){ return c.trim(); }).filter(function(c){ return c.length > 0; });
+        var rows = [];
+        i += 2; // lewati baris judul dan pemisah
+        while (i < lines.length && /^\s*\|/.test(lines[i])){
+          rows.push(lines[i].split("|").map(function(c){ return c.trim(); }).filter(function(c){ return c.length > 0; }));
+          i++;
+        }
+        html += '<div class="table-wrap"><table><thead><tr>' +
+          headCells.map(function(c){ return "<th>" + renderInline(c) + "</th>"; }).join("") +
+          "</tr></thead><tbody>" +
+          rows.map(function(r){
+            return "<tr>" + r.map(function(c){ return "<td>" + renderInline(c) + "</td>"; }).join("") + "</tr>";
+          }).join("") +
+          "</tbody></table></div>";
+        continue;
+      }
+
+      // Daftar
+      var ul = line.match(/^\s*[-*]\s+(.+)$/);
+      var ol = line.match(/^\s*\d+[.)]\s+(.+)$/);
+      if (ul || ol){
+        var type = ul ? "ul" : "ol";
+        if (listType !== type){ closeList(); html += "<" + type + ">"; listType = type; }
+        html += "<li>" + renderInline(ul ? ul[1] : ol[1]) + "</li>";
+        i++; continue;
+      }
+      closeList();
+
+      // Kutipan
+      var q = line.match(/^>\s?(.*)$/);
+      if (q){
+        html += "<blockquote>" + renderInline(q[1]) + "</blockquote>";
+        i++; continue;
+      }
+
+      // Baris kosong
+      if (/^\s*$/.test(line)){ i++; continue; }
+
+      // Paragraf (gabungkan baris lanjutan)
+      function isTableStart(idx){
+        return idx + 1 < lines.length && /^\s*\|/.test(lines[idx])
+          && /^\s*\|[\s:|\-]+\|\s*$/.test(lines[idx + 1]) && lines[idx + 1].indexOf("-") !== -1;
+      }
+      var para = [line];
+      i++;
+      while (i < lines.length && !/^\s*$/.test(lines[i]) && !/^```/.test(lines[i])
+        && !/^(#{1,6})\s/.test(lines[i]) && !/^\s*[-*]\s/.test(lines[i])
+        && !/^\s*\d+[.)]\s/.test(lines[i]) && !/^>\s?/.test(lines[i])
+        && !/^\$\$/.test(lines[i]) && !/^\\\[/.test(lines[i])
+        && !/^(\*\*\*|---|___)\s*$/.test(lines[i]) && !isTableStart(i)){
+        para.push(lines[i]); i++;
+      }
+      html += "<p>" + para.map(renderInline).join("<br>") + "</p>";
+    }
+
+    // Pagar kode yang belum ditutup (saat jawaban masih mengalir)
+    if (inCode){
+      html += '<pre><div class="code-head"><span>' + esc(codeLang) + '</span></div>' +
+        "<code>" + esc(codeBuf.join("\n")) + "</code></pre>";
+    }
+    return html;
+  }
+
+  /* ---------- Gelembung pesan ---------- */
+  function scrollBottom(){
+    messagesEl.scrollTop = messagesEl.scrollHeight;
+  }
+
+  function addUserBubble(text){
+    var div = document.createElement("div");
+    div.className = "msg user";
+    div.innerHTML = "<p>" + esc(text) + "</p>";
+    messagesEl.appendChild(div);
+    scrollBottom();
+    return div;
+  }
+
+  function addAiBubble(){
+    var div = document.createElement("div");
+    div.className = "msg ai";
+    div.innerHTML = '<div class="ai-body"><span class="typing"><i></i><i></i><i></i></span></div>';
+    messagesEl.appendChild(div);
+    scrollBottom();
+    return div;
+  }
+
+  function setAiContent(bubble, rawText, done){
+    var body = bubble.querySelector(".ai-body");
+    if (!rawText){
+      body.innerHTML = '<span class="typing"><i></i><i></i><i></i></span>';
+      return;
+    }
+    body.innerHTML = renderMarkdown(rawText);
+    if (done){
+      var row = document.createElement("div");
+      row.className = "copy-row";
+      var btn = document.createElement("button");
+      btn.className = "copy-btn";
+      btn.type = "button";
+      btn.textContent = "Salin jawaban";
+      btn.addEventListener("click", function(){
+        copyText(rawText, btn);
+      });
+      row.appendChild(btn);
+      body.appendChild(row);
+    }
+    scrollBottom();
+  }
+
+  function copyText(text, btn){
+    function done(){
+      if (!btn) return;
+      var old = btn.textContent;
+      btn.textContent = "Disalin ✓";
+      setTimeout(function(){ btn.textContent = old; }, 1600);
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(text).then(done, function(){ fallbackCopy(text); done(); });
+    } else {
+      fallbackCopy(text); done();
+    }
+  }
+  function fallbackCopy(text){
+    var ta = document.createElement("textarea");
+    ta.value = text;
+    ta.style.position = "fixed"; ta.style.opacity = "0";
+    document.body.appendChild(ta);
+    ta.select();
+    try { document.execCommand("copy"); } catch (e) {}
+    document.body.removeChild(ta);
+  }
+
+  // Salin untuk blok kode (event delegation)
+  messagesEl.addEventListener("click", function(ev){
+    var btn = ev.target.closest ? ev.target.closest(".code-copy") : null;
+    if (!btn) return;
+    copyText(btn.getAttribute("data-code") || "", btn);
+  });
+
+  /* ---------- Batas 10 pesan per menit (sisi halaman) ---------- */
+  function overLimit(){
+    var now = Date.now();
+    sendTimes = sendTimes.filter(function(t){ return now - t < 60000; });
+    return sendTimes.length >= MAX_PER_MINUTE;
+  }
+
+  /* ---------- Kirim pesan ---------- */
+  function setBusy(busy){
+    streaming = busy;
+    sendBtn.disabled = busy;
+    inputEl.disabled = busy;
+  }
+
+  async function sendMessage(text){
+    var question = (text === undefined ? inputEl.value : text).trim();
+    if (!question || streaming) return;
+    if (emptyEl) emptyEl.style.display = "none";
+    if (overLimit()){
+      addUserBubble(question);
+      var limitBubble = addAiBubble();
+      setAiContent(limitBubble, RATE_TEXT, true);
+      inputEl.value = "";
+      return;
+    }
+
+    sendTimes.push(Date.now());
+    addUserBubble(question);
+    history.push({ role: "user", content: question });
+    inputEl.value = "";
+    autoResize();
+
+    var bubble = addAiBubble();
+    setBusy(true);
+    var raw = "";
+
+    try {
+      var res = await fetch("/api/chat", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ messages: history }),
+      });
+      if (!res.ok){
+        throw new Error(res.status === 429 ? "rate" : "http_" + res.status);
+      }
+      var reader = res.body.getReader();
+      var decoder = new TextDecoder();
+      var buf = "";
+      while (true){
+        var step = await reader.read();
+        if (step.done) break;
+        buf += decoder.decode(step.value, { stream: true });
+        var lines = buf.split("\n");
+        buf = lines.pop();
+        for (var k = 0; k < lines.length; k++){
+          var line = lines[k].trim();
+          if (line.indexOf("data:") !== 0) continue;
+          var data = line.slice(5).trim();
+          if (!data || data === "[DONE]") continue;
+          try {
+            var obj = JSON.parse(data);
+            var delta = obj && obj.choices && obj.choices[0] && obj.choices[0].delta;
+            if (delta && delta.content){
+              raw += delta.content;
+              setAiContent(bubble, raw, false);
+            }
+          } catch (e) { /* abaikan potongan yang belum lengkap */ }
+        }
+      }
+      if (!raw){
+        setAiContent(bubble, ERROR_TEXT, true);
+      } else {
+        history.push({ role: "assistant", content: raw });
+        setAiContent(bubble, raw, true);
+      }
+    } catch (e) {
+      if (e && e.message === "rate"){
+        setAiContent(bubble, RATE_TEXT, true);
+      } else {
+        setAiContent(bubble, ERROR_TEXT, true);
+      }
+    } finally {
+      setBusy(false);
+      inputEl.focus();
+    }
+  }
+
+  /* ---------- Percakapan baru ---------- */
+  function showEmpty(){
+    var div = document.createElement("div");
+    div.className = "empty";
+    div.id = "empty";
+    div.innerHTML = "<h1>Halo, apa kabar?</h1>" +
+      "<p>Ada yang bisa saya bantu? Tanya materi pelajaran, kerangka makalah, atau surat untuk tugas sekolah dan kuliah.</p>";
+    messagesEl.appendChild(div);
+    emptyEl = div;
+  }
+
+  function newConversation(){
+    if (streaming) return;
+    history = [];
+    sendTimes = [];
+    messagesEl.innerHTML = "";
+    showEmpty();
+    inputEl.focus();
+  }
+
+  /* ---------- Event ---------- */
+  function autoResize(){
+    inputEl.style.height = "auto";
+    inputEl.style.height = Math.min(inputEl.scrollHeight, 150) + "px";
+  }
+  inputEl.addEventListener("input", autoResize);
+  inputEl.addEventListener("keydown", function(ev){
+    if (ev.key === "Enter" && !ev.shiftKey){
+      ev.preventDefault();
+      sendMessage();
+    }
+  });
+  sendBtn.addEventListener("click", function(){ sendMessage(); });
+  newBtn.addEventListener("click", newConversation);
+
+  autoResize();
+})();
+</script>
+</body>
+</html>
