@@ -584,19 +584,12 @@ function b64KeAudio(b64){var bin=atob(b64),n=bin.length,bytes=new Uint8Array(n);
 var lagu=b64KeAudio(LAGU_B64);
 lagu.loop=true; lagu.preload="auto"; lagu.volume=1;
 var bisu=false;
-function tampilDebugAudio(t){
-  var d=document.getElementById("debug-audio");
-  if(!d){d=document.createElement("div");d.id="debug-audio";d.style.cssText="position:fixed;left:8px;bottom:8px;z-index:9999;background:rgba(0,0,0,.85);color:#fff;font-size:11px;padding:6px 8px;border-radius:6px;max-width:92vw;";document.body.appendChild(d);}
-  d.textContent="[debug audio] "+t;
-}
 function mulaiLagu(){
   lagu.muted=bisu;
   if(!lagu.paused) return; /* sudah bunyi: jalan terus, tidak dari awal */
   var janji=lagu.play();
-  if(janji&&janji.catch) janji.catch(function(e){tampilDebugAudio("play gagal: "+(e&&e.name?e.name:"?")+" "+(e&&e.message?e.message:""));});
-  setTimeout(function(){if(lagu.paused){tampilDebugAudio("masih paused setelah 4 dtk. readyState="+lagu.readyState+" error="+(lagu.error?lagu.error.code:"-"));}},4000);
+  if(janji&&janji.catch) janji.catch(function(){});
 }
-lagu.addEventListener("error",function(){tampilDebugAudio("error elemen audio: "+(lagu.error?lagu.error.code:"?"));});
 
 /* ===== tulisan & kartu ucapan ===== */
 var kata=$("#kata"), jamKata=null;
