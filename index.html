@@ -2097,20 +2097,17 @@ if(clockEl){
 })();
 </script>
 <script>
-/* Tombol kejutan (WIB): aktif 00:00-00:20, 1 Jan 2027; auto-buka saat jam 00:00 */
+/* Tombol kejutan: buka /percik/ (berpassword); tombol dihapus otomatis 00:20 WIB, 1 Jan 2027 */
 (function(){
-var START=Date.UTC(2027,0,1)-7*3600*1000,END=START+20*60*1000;
-var btn=document.getElementById('percikBtn'),hint=document.getElementById('percikHint'),gone=false,opened=false;
+var END=Date.UTC(2027,0,1)-7*3600*1000+20*60*1000;
+var btn=document.getElementById('percikBtn'),gone=false;
 if(!btn)return;
 function tick(){
-var n=Date.now();
-if(n>=END){if(!gone){gone=true;var w=btn.closest('.percik-hati');if(w)w.remove();else btn.remove();}return;}
-if(n>=START&&!opened){opened=true;location.href='/percik/';}
+if(Date.now()>=END&&!gone){gone=true;var w=btn.closest('.percik-hati');if(w)w.remove();else btn.remove();}
 }
 btn.addEventListener('click',function(){
-var n=Date.now();
-if(n<START){if(hint)hint.textContent='Belum waktunya — kembali jam 00.00';return;}
-if(n<END){location.href='/percik/';}
+if(Date.now()>=END){tick();return;}
+location.href='/percik/';
 });
 tick();setInterval(tick,1000);
 })();
