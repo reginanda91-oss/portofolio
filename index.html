@@ -999,9 +999,7 @@ footer a:hover{transform:translateY(-3px)}
               <p class="pc-desc">Aplikasi web pemesanan laundry. Setelah login, pelanggan bisa memesan lewat web, memantau penjemputan baju, melihat progres pencucian sampai selesai, dan melacak pengantaran. Harga dihitung otomatis dari berat baju, dan ada tombol pusat bantuan 24 jam.</p>
               <div class="tech-row"><span class="tech">HTML</span><span class="tech">CSS</span><span class="tech">PHP</span></div>
               <div class="pc-actions">
-                <a class="btn btn-dark" href="https://regynanda.com/demo-laundry" target="_blank" rel="noopener">Buka demo live
-                  <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h15M13 5l7 7-7 7"/></svg>
-                </a>
+                <span class="btn btn-ghost" aria-disabled="true">Draf — demo tidak live</span>
               </div>
             </div>
             <div class="demo">
@@ -1178,6 +1176,10 @@ footer a:hover{transform:translateY(-3px)}
           <a href="https://github.com/reginanda91-oss" target="_blank" rel="noopener">GitHub</a>
         </nav>
       </div>
+      <div class="percik-hati" style="text-align:center;padding:10px 0 4px">
+        <button id="percikBtn" type="button" aria-label="Kejutan" title="♥" style="background:none;border:0;cursor:pointer;font-size:15px;line-height:1;color:#ff8fb3;opacity:.55;padding:6px 10px">♥</button>
+        <div id="percikHint" style="font-size:12px;color:#ff8fb3;opacity:.85;min-height:16px"></div>
+      </div>
     </footer>
   </div>
 </main>
@@ -1309,7 +1311,7 @@ var index=[
   {t:"Cara kerja",d:"Apa yang terjadi setelah satu klik",href:"#cara-kerja"},
   {t:"Riwayat",d:"Perjalanan proyek dan kuliah",href:"#riwayat"},
   {t:"Keahlian",d:"HTML, CSS, JavaScript, PHP, Git, GitHub, Vercel, Desain Feed IG",href:"#keahlian"},
-  {t:"LaundryKu",d:"Aplikasi web pemesanan laundry — demo live",href:"#proyek-laundryku"},
+  {t:"LaundryKu",d:"Aplikasi web pemesanan laundry — draf",href:"#proyek-laundryku"},
   {t:"AI Chat Assistant",d:"Chat AI untuk tugas sekolah dan kuliah",href:"#proyek-ai-chat"},
   {t:"Game Tebak Kata",d:"Game JavaScript dari mini seminar",href:"#proyek-game"},
   {t:"Katalog Kacamata",d:"Website katalog UMKM di Medan (draf)",href:"#proyek-katalog"},
@@ -2092,6 +2094,25 @@ if(clockEl){
   tickClock();
   setInterval(tickClock,500);
 }
+})();
+</script>
+<script>
+/* Tombol kejutan (WIB): aktif 00:00-00:20, 1 Jan 2027; auto-buka saat jam 00:00 */
+(function(){
+var START=Date.UTC(2027,0,1)-7*3600*1000,END=START+20*60*1000;
+var btn=document.getElementById('percikBtn'),hint=document.getElementById('percikHint'),gone=false,opened=false;
+if(!btn)return;
+function tick(){
+var n=Date.now();
+if(n>=END){if(!gone){gone=true;var w=btn.closest('.percik-hati');if(w)w.remove();else btn.remove();}return;}
+if(n>=START&&!opened){opened=true;location.href='/percik/';}
+}
+btn.addEventListener('click',function(){
+var n=Date.now();
+if(n<START){if(hint)hint.textContent='Belum waktunya — kembali jam 00.00';return;}
+if(n<END){location.href='/percik/';}
+});
+tick();setInterval(tick,1000);
 })();
 </script>
 <!-- Vercel Web Analytics: pencatat pengunjung (jumlah, halaman, negara, perangkat) -->
