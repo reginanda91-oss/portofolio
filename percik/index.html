@@ -361,7 +361,7 @@ var latar=$("#latar"), lctx=latar.getContext("2d");
 var langit=$("#langit"), ctx=langit.getContext("2d");
 var W=0,H=0,DPR=1;
 function ukuran(){
-  DPR=Math.min(2,window.devicePixelRatio||1);
+  DPR=Math.min(1,window.devicePixelRatio||1);
   W=window.innerWidth; H=window.innerHeight;
   [latar,langit].forEach(function(c){c.width=W*DPR;c.height=H*DPR});
   lctx.setTransform(DPR,0,0,DPR,0,0); ctx.setTransform(DPR,0,0,DPR,0,0);
@@ -733,11 +733,18 @@ function santai(){
 var lalu=performance.now();
 function detak(kini){
   requestAnimationFrame(detak);
-  var dt=Math.min(.05,(kini-lalu)/1000); lalu=kini;
+  /* Jam pertunjukan mengikuti waktu nyata (wall-clock), bukan jumlah
+     frame: di HP yang frame-nya turun di bawah 20 fps, dt yang dibatasi
+     0,05 membuat T jalan lebih lambat dari waktu nyata sehingga
+     pertunjukan molor. dtNyata (tanpa batas) dipakai untuk jam
+     pertunjukan supaya kecepatannya sama seperti contoh; dt yang
+     dibatasi tetap dipakai untuk gerak partikel supaya tetap halus. */
+  var dtNyata=(kini-lalu)/1000; lalu=kini;
+  var dt=Math.min(.05,dtNyata);
   if(document.hidden) return;
   waktuLangit+=dt;
   if(mode==="film"){
-    T+=dt;
+    T+=dtNyata;
     while(antre.length&&antre[0].t<=T) antre.shift().f();
   }else if(mode==="akhir"){
     santai();
